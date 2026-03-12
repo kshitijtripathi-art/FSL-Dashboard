@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FSL Bangalore — Fleet Intelligence | WTi</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+:root {
+  --bg: #f0f4f8;
+  --bg2: #e8edf5;
+  --white: #ffffff;
+  --surface: #ffffff;
+  --surface2: #f7f9fc;
+  --border: #dde5f0;
+  --border2: #c5d2e8;
+  --ink: #0f1e3d;
+  --ink2: #2d4068;
+  --muted: #6b7fa3;
+  --muted2: #9aaac4;
+
+  --wti-navy: #1e3a6e;
+  --wti-red: #c8102e;
+  --wti-blue: #2563eb;
+
+  --green: #059669;
+  --green-l: #d1fae5;
+  --green-m: #6ee7b7;
+  --amber: #d97706;
+  --amber-l: #fef3c7;
+  --amber-m: #fcd34d;
+  --red: #dc2626;
+  --red-l: #fee2e2;
+  --red-m: #fca5a5;
+  --blue: #2563eb;
+  --blue-l: #dbeafe;
+  --blue-m: #93c5fd;
+  --purple: #7c3aed;
+  --purple-l: #ede9fe;
+  --cyan: #0891b2;
+  --cyan-l: #cffafe;
+  --orange: #ea580c;
+  --orange-l: #ffedd5;
+  --teal: #0d9488;
+  --teal-l: #ccfbf1;
+
+  --shadow-sm: 0 1px 3px rgba(14,32,74,.08), 0 1px 2px rgba(14,32,74,.05);
+  --shadow: 0 4px 16px rgba(14,32,74,.1), 0 2px 6px rgba(14,32,74,.06);
+  --shadow-lg: 0 10px 40px rgba(14,32,74,.14), 0 4px 12px rgba(14,32,74,.08);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* ── BG PATTERN ── */
+body::before {
+  content:'';
+  position:fixed; top:0; left:0; right:0; bottom:0;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(37,99,235,.04) 0%, transparent 60%),
+    radial-gradient(circle at 80% 80%, rgba(30,58,110,.04) 0%, transparent 60%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232563eb' fill-opacity='0.025'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events:none; z-index:0;
+}
+body > * { position:relative; z-index:1; }
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, var(--wti-navy) 0%, #1a3260 50%, #0f2347 100%);
+  padding: 0 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 72px;
+  box-shadow: var(--shadow-lg);
+  position: sticky; top:0; z-index:200;
+}
+.header-left { display:flex; align-items:center; gap:18px; }
+.wti-logo-wrap {
+  width: 52px; height: 52px;
+  background: white;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,.3);
+  flex-shrink:0;
+  overflow:hidden;
+}
+.wti-logo-svg { width:44px; height:44px; }
+.header-divider { width:1px; height:40px; background:rgba(255,255,255,.2); }
+.header-brand { }
+.brand-title {
+  font-size: 18px; font-weight: 800; color: #fff; letter-spacing: -.02em;
+  line-height: 1.1;
+}
+.brand-title span { color: #93c5fd; }
+.brand-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: rgba(255,255,255,.55);
+  letter-spacing: .15em; text-transform: uppercase; margin-top:2px;
+}
+.header-center { display:flex; align-items:center; gap:10px; }
+.header-right { display:flex; align-items:center; gap:10px; }
+.hdr-pill {
+  display:flex; align-items:center; gap:6px;
+  padding:6px 14px; border-radius:20px;
+  background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2);
+  font-size: 11px; color: rgba(255,255,255,.8);
+  font-family: 'JetBrains Mono', monospace;
+}
+.live-dot {
+  width:7px; height:7px; border-radius:50%; background:#4ade80;
+  animation: livepulse 2s infinite;
+}
+@keyframes livepulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.7)} }
+.status-badge {
+  padding:4px 12px; border-radius:20px;
+  font-size:10px; font-weight:700; letter-spacing:.06em;
+  font-family: 'JetBrains Mono', monospace;
+}
+.status-badge.live { background:#dcfce7; color:#166534; }
+.status-badge.cached { background:#fef9c3; color:#854d0e; }
+.refresh-btn {
+  padding:7px 18px; background:rgba(255,255,255,.15); border:1.5px solid rgba(255,255,255,.3);
+  color:#fff; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;
+  font-family: 'Outfit', sans-serif; letter-spacing:.04em; transition:all .2s;
+  display:flex; align-items:center; gap:6px;
+}
+.refresh-btn:hover { background:rgba(255,255,255,.25); }
+.spinning { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ── PAGE ── */
+.page { padding:24px 28px; max-width:1800px; margin:0 auto; }
+
+/* ── DATE FILTER BAR ── */
+.filter-bar {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 20px;
+  display: flex; align-items:center; gap:16px;
+  margin-bottom:20px;
+  box-shadow: var(--shadow-sm);
+  flex-wrap:wrap;
+}
+.filter-group { display:flex; align-items:center; gap:8px; }
+.filter-label { font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
+.filter-input {
+  padding:6px 12px; border:1.5px solid var(--border2); border-radius:7px;
+  font-size:12px; font-family:'Outfit',sans-serif; color:var(--ink);
+  background:#fff; cursor:pointer; transition:border-color .15s;
+}
+.filter-input:focus { outline:none; border-color:var(--blue); }
+.filter-divider { width:1px; height:28px; background:var(--border); }
+.quick-btns { display:flex; gap:6px; }
+.qbtn {
+  padding:5px 12px; border-radius:6px; border:1.5px solid var(--border);
+  font-size:11px; font-weight:600; cursor:pointer; color:var(--muted);
+  background:#fff; transition:all .15s; font-family:'Outfit',sans-serif;
+}
+.qbtn:hover, .qbtn.active { background:var(--wti-navy); color:#fff; border-color:var(--wti-navy); }
+.filter-info { margin-left:auto; font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
+
+/* ── SECTION ── */
+.sec-hdr { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.sec-title { font-size:12px; font-weight:800; color:var(--ink2); letter-spacing:.1em; text-transform:uppercase; }
+.sec-line { flex:1; height:1px; background:linear-gradient(90deg,var(--border2),transparent); }
+.sec-badge {
+  font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--muted);
+  background:var(--surface2); padding:2px 8px; border-radius:10px; border:1px solid var(--border);
+}
+
+/* ── KPI CARDS ── */
+.kpi-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:20px; }
+.kpi-grid-2 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+.kpi {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  position: relative; overflow:hidden;
+  box-shadow: var(--shadow-sm);
+  transition: all .2s;
+  cursor:default;
+}
+.kpi:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+.kpi::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:4px;
+  background:var(--kc, linear-gradient(90deg, var(--blue), #60a5fa));
+  border-radius:16px 16px 0 0;
+}
+.kpi-bg-icon {
+  position:absolute; right:-8px; bottom:-8px;
+  font-size:64px; opacity:.06; line-height:1;
+  pointer-events:none;
+}
+.kpi-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.kpi-icon {
+  width:38px; height:38px; border-radius:10px;
+  background:var(--ki, var(--blue-l));
+  display:flex; align-items:center; justify-content:center; font-size:18px;
+}
+.kpi-badge {
+  font-size:9px; font-weight:700; padding:3px 8px; border-radius:20px;
+  font-family:'JetBrains Mono',monospace; letter-spacing:.04em;
+}
+.kpi-badge.g { background:var(--green-l); color:var(--green); }
+.kpi-badge.r { background:var(--red-l); color:var(--red); }
+.kpi-badge.a { background:var(--amber-l); color:var(--amber); }
+.kpi-label { font-size:10px; font-weight:700; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px; }
+.kpi-val { font-size:30px; font-weight:800; color:var(--ink); letter-spacing:-.03em; line-height:1; margin-bottom:3px; }
+.kpi-sub { font-size:11px; color:var(--muted); }
+.kpi-spark { margin-top:10px; position:relative; height:32px; width:100%; }
+.kpi-spark canvas { position:absolute!important; top:0; left:0; width:100%!important; height:100%!important; }
+
+/* ── PANELS ── */
+.panel {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+  position:relative;
+  overflow:hidden;
+}
+.panel:hover { box-shadow: var(--shadow); }
+.panel-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.panel-title {
+  font-size:14px; font-weight:700; color:var(--ink);
+  display:flex; align-items:center; gap:8px;
+}
+.panel-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.panel-meta {
+  font-size:10px; color:var(--muted); background:var(--surface2);
+  padding:3px 10px; border-radius:10px; border:1px solid var(--border);
+  font-family:'JetBrains Mono',monospace;
+}
+.panel-accent-l { position:absolute; top:0; left:0; bottom:0; width:4px; border-radius:16px 0 0 16px; }
+
+/* ── GRID LAYOUTS ── */
+.grid { display:grid; gap:14px; margin-bottom:18px; }
+.g2 { grid-template-columns:1fr 1fr; }
+.g3 { grid-template-columns:1fr 1fr 1fr; }
+.g4 { grid-template-columns:1fr 1fr 1fr 1fr; }
+.g13 { grid-template-columns:1fr 3fr; }
+.g31 { grid-template-columns:3fr 1fr; }
+.g21 { grid-template-columns:2fr 1fr; }
+.g12 { grid-template-columns:1fr 2fr; }
+.g32 { grid-template-columns:3fr 2fr; }
+.g211 { grid-template-columns:2fr 1fr 1fr; }
+.span2 { grid-column:span 2; }
+.span3 { grid-column:span 3; }
+
+canvas { display:block; width:100%!important; }
+/* ── CHART CONTAINERS — fixes vertical-lines rendering bug ── */
+.chart-box { position:relative; width:100%; }
+.chart-box canvas { position:absolute!important; top:0; left:0; width:100%!important; height:100%!important; }
+.ch180{height:180px}.ch170{height:170px}.ch160{height:160px}.ch150{height:150px}.ch140{height:140px}
+.ch130{height:130px}.ch110{height:110px}.ch100{height:100px}.ch90{height:90px}.ch32{height:32px}
+
+/* ── LEGEND ── */
+.legend { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+.legend-item { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--muted); }
+.legend-dot { width:9px; height:9px; border-radius:2px; flex-shrink:0; }
+
+/* ── GAUGE ── */
+.gauge-wrap { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:4px; }
+.gauge-val { font-size:28px; font-weight:800; letter-spacing:-.02em; }
+.gauge-label { font-size:10px; color:var(--muted); font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+
+/* ── TABLE ── */
+.data-table { width:100%; border-collapse:collapse; }
+.data-table th {
+  font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);
+  padding:8px 14px; border-bottom:2px solid var(--border2); text-align:left;
+  background:var(--surface2); font-weight:700;
+}
+.data-table td { padding:9px 14px; border-bottom:1px solid var(--border); font-size:12px; color:var(--ink2); }
+.data-table tr:last-child td { border-bottom:none; }
+.data-table tr:hover td { background:var(--bg2); }
+.dt-bar { display:flex; align-items:center; gap:8px; }
+.dt-track { flex:1; height:5px; background:var(--bg2); border-radius:3px; overflow:hidden; }
+.dt-fill { height:100%; border-radius:3px; }
+.chip {
+  display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px;
+  font-size:10px; font-weight:700; letter-spacing:.03em;
+}
+
+/* ── STAT ROWS ── */
+.stat-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); }
+.stat-row:last-child { border-bottom:none; }
+.stat-key { font-size:11px; color:var(--muted); }
+.stat-val { font-size:13px; font-weight:700; color:var(--ink); font-family:'JetBrains Mono',monospace; }
+
+/* ── INSIGHT CARDS ── */
+.insight-card {
+  background: linear-gradient(135deg, var(--bg-ic, #f0f9ff), var(--bg-ic2, #e0f2fe));
+  border: 1.5px solid var(--bc-ic, #bae6fd);
+  border-radius: 12px; padding:14px 16px;
+  margin-bottom:10px;
+}
+.insight-card:last-child { margin-bottom:0; }
+.insight-header { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.insight-icon { font-size:18px; }
+.insight-title { font-size:12px; font-weight:700; color:var(--ink); }
+.insight-body { font-size:11px; color:var(--ink2); line-height:1.6; }
+.insight-badge {
+  display:inline-flex; align-items:center; font-size:9px; font-weight:700;
+  padding:2px 8px; border-radius:10px; margin-left:auto;
+  font-family:'JetBrains Mono',monospace;
+}
+
+/* ── HEATMAP ── */
+.hm-wrap { overflow-x:auto; }
+.hm-grid { display:grid; gap:2px; }
+.hm-cell {
+  height:22px; border-radius:3px; display:flex; align-items:center; justify-content:center;
+  font-size:7px; cursor:pointer; transition:transform .1s; font-weight:600;
+}
+.hm-cell:hover { transform:scale(1.15); z-index:10; position:relative; }
+.hm-lbl { font-size:9px; color:var(--muted); display:flex; align-items:center; font-weight:600; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:var(--bg2); }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:3px; }
+
+/* ── TOAST ── */
+#toast {
+  position:fixed; bottom:24px; right:28px; z-index:999;
+  padding:12px 20px; border-radius:10px; font-size:12px; font-weight:600;
+  display:none; align-items:center; gap:10px; box-shadow:var(--shadow-lg);
+  font-family:'Outfit',sans-serif;
+}
+#toast.show { display:flex; animation:toastUp .4s ease; }
+#toast.success { background:#059669; color:#fff; }
+#toast.warn { background:#d97706; color:#fff; }
+@keyframes toastUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+/* ── LOADING ── */
+#loading-overlay {
+  position:fixed; top:0; left:0; right:0; bottom:0;
+  background:rgba(240,244,248,.92); z-index:999;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px;
+}
+.loader-ring {
+  width:60px; height:60px; border:4px solid var(--border);
+  border-top-color:var(--wti-navy); border-radius:50%;
+  animation:spin .9s linear infinite;
+}
+.loader-text { font-size:14px; font-weight:600; color:var(--muted); }
+
+/* ── SCORE WIDGET ── */
+.score-wrap {
+  display:flex; flex-direction:column; align-items:center; gap:12px; padding:10px;
+}
+.score-ring {
+  width:120px; height:120px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+  background: conic-gradient(var(--score-c, #059669) var(--score-p, 95%), #e8edf5 0);
+  box-shadow: var(--shadow);
+}
+.score-inner {
+  width:88px; height:88px; border-radius:50%; background:white;
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.05);
+}
+.score-val { font-size:22px; font-weight:800; letter-spacing:-.02em; }
+.score-lbl { font-size:9px; color:var(--muted); font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.score-items { width:100%; display:flex; flex-direction:column; gap:6px; }
+.score-item { display:flex; justify-content:space-between; align-items:center; }
+.score-item-name { font-size:11px; color:var(--muted); }
+.score-item-bar { flex:1; height:5px; background:var(--bg2); border-radius:3px; margin:0 10px; overflow:hidden; }
+.score-item-fill { height:100%; border-radius:3px; }
+.score-item-val { font-size:11px; font-weight:700; color:var(--ink); font-family:'JetBrains Mono',monospace; }
+
+/* ── ANIMATINS ── */
+@keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+.kpi { animation:fadeIn .4s ease both; }
+.kpi:nth-child(1){animation-delay:.04s}.kpi:nth-child(2){animation-delay:.08s}
+.kpi:nth-child(3){animation-delay:.12s}.kpi:nth-child(4){animation-delay:.16s}
+.kpi:nth-child(5){animation-delay:.20s}
+.panel { animation:fadeIn .5s ease both; }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-overlay">
+  <div class="loader-ring"></div>
+  <div class="loader-text" id="load-msg">Connecting to Google Sheets…</div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="wti-logo-wrap">
+      <svg class="wti-logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <!-- Circle background -->
+        <circle cx="50" cy="50" r="50" fill="#1e3a6e"/>
+        <!-- W - bold, left side -->
+        <text x="3" y="68" font-family="Arial Black, sans-serif" font-weight="900" font-size="38" fill="white">W</text>
+        <!-- T - bold, center -->
+        <text x="46" y="68" font-family="Arial Black, sans-serif" font-weight="900" font-size="38" fill="white">T</text>
+        <!-- i stem — right side -->
+        <rect x="80" y="46" width="8" height="24" rx="4" fill="white"/>
+        <!-- i dot — RED -->
+        <circle cx="84" cy="36" r="6" fill="#c8102e"/>
+      </svg>
+    </div>
+    <div class="header-divider"></div>
+    <div class="header-brand">
+      <div class="brand-title">FSL <span>Bangalore</span> Fleet Intelligence</div>
+      <div class="brand-sub">Powered by WTi · Live Operations Dashboard</div>
+    </div>
+  </div>
+  <div class="header-center">
+    <div class="hdr-pill"><div class="live-dot"></div><span id="stext">Initialising…</span></div>
+    <div class="status-badge cached" id="sbadge">● CACHED</div>
+  </div>
+  <div class="header-right">
+    <div class="hdr-pill" id="hdr-period">Jan – Mar 2026</div>
+    <button class="refresh-btn" onclick="tryLiveFetch()"><span id="refresh-icon">↻</span> Refresh</button>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="filter-group">
+    <span class="filter-label">📅 From</span>
+    <input type="date" class="filter-input" id="date-from">
+  </div>
+  <div class="filter-divider"></div>
+  <div class="filter-group">
+    <span class="filter-label">To</span>
+    <input type="date" class="filter-input" id="date-to">
+  </div>
+  <div class="filter-divider"></div>
+  <div class="quick-btns">
+    <button class="qbtn" onclick="setRange('jan')">January</button>
+    <button class="qbtn" onclick="setRange('feb')">February</button>
+    <button class="qbtn" onclick="setRange('mar')">March</button>
+    <button class="qbtn active" onclick="setRange('all')">All Period</button>
+  </div>
+  <div class="filter-divider"></div>
+  <div class="filter-group">
+    <span class="filter-label">🔍 Vehicle</span>
+    <select class="filter-input" id="vehicle-filter" onchange="applyFilters()">
+      <option value="all">All Vehicles</option>
+      <option value="sedan">Sedan</option>
+      <option value="ev">EV Sedan</option>
+      <option value="muv">MUV</option>
+      <option value="tt">TT</option>
+    </select>
+  </div>
+  <div class="filter-info" id="filter-info">0 records selected</div>
+</div>
+
+<!-- ═══ ROW 1: HERO KPIs ═══ -->
+<div class="sec-hdr"><div class="sec-title">📊 Operations Summary</div><div class="sec-line"></div><div class="sec-badge" id="kpi-period-badge">— days</div></div>
+
+<div class="kpi-grid">
+  <div class="kpi" style="--kc:linear-gradient(90deg,#2563eb,#60a5fa);--ki:#dbeafe">
+    <div class="kpi-top">
+      <div class="kpi-icon">🚌</div>
+      <span class="kpi-badge g" id="kb-trips">+0%</span>
+    </div>
+    <div class="kpi-bg-icon">🚌</div>
+    <div class="kpi-label">Total Trips</div>
+    <div class="kpi-val" id="kv-trips">—</div>
+    <div class="kpi-sub" id="ks-trips">All vehicle types</div>
+    <div class="kpi-spark"><canvas id="sp-trips"></canvas></div>
+  </div>
+  <div class="kpi" style="--kc:linear-gradient(90deg,#7c3aed,#a78bfa);--ki:#ede9fe">
+    <div class="kpi-top">
+      <div class="kpi-icon">👥</div>
+      <span class="kpi-badge g" id="kb-hc">HC</span>
+    </div>
+    <div class="kpi-bg-icon">👥</div>
+    <div class="kpi-label">Total Headcount</div>
+    <div class="kpi-val" id="kv-hc">—</div>
+    <div class="kpi-sub">Across all fleet</div>
+    <div class="kpi-spark"><canvas id="sp-hc"></canvas></div>
+  </div>
+  <div class="kpi" style="--kc:linear-gradient(90deg,#059669,#34d399);--ki:#d1fae5">
+    <div class="kpi-top">
+      <div class="kpi-icon">✅</div>
+      <span class="kpi-badge" id="kb-ota">vs 95%</span>
+    </div>
+    <div class="kpi-bg-icon">✅</div>
+    <div class="kpi-label">Avg OTA %</div>
+    <div class="kpi-val" id="kv-ota">—</div>
+    <div class="kpi-sub">On-Time Arrival · Target 95%</div>
+    <div class="kpi-spark"><canvas id="sp-ota"></canvas></div>
+  </div>
+  <div class="kpi" style="--kc:linear-gradient(90deg,#0891b2,#22d3ee);--ki:#cffafe">
+    <div class="kpi-top">
+      <div class="kpi-icon">🏁</div>
+      <span class="kpi-badge" id="kb-otd">vs 99%</span>
+    </div>
+    <div class="kpi-bg-icon">🏁</div>
+    <div class="kpi-label">Avg OTD %</div>
+    <div class="kpi-val" id="kv-otd">—</div>
+    <div class="kpi-sub">On-Time Drop · Target 99%</div>
+    <div class="kpi-spark"><canvas id="sp-otd"></canvas></div>
+  </div>
+  <div class="kpi" style="--kc:linear-gradient(90deg,#d97706,#fbbf24);--ki:#fef3c7">
+    <div class="kpi-top">
+      <div class="kpi-icon">🛡</div>
+      <span class="kpi-badge a" id="kb-escort">Security</span>
+    </div>
+    <div class="kpi-bg-icon">🛡</div>
+    <div class="kpi-label">Escort Trips</div>
+    <div class="kpi-val" id="kv-escort">—</div>
+    <div class="kpi-sub">Guard escort rides</div>
+    <div class="kpi-spark"><canvas id="sp-escort"></canvas></div>
+  </div>
+</div>
+
+<div class="kpi-grid-2">
+  <div class="kpi" style="--kc:linear-gradient(90deg,#f59e0b,#fcd34d);--ki:#fef3c7">
+    <div class="kpi-top"><div class="kpi-icon">🚗</div><span class="kpi-badge a">Sedan</span></div>
+    <div class="kpi-label">Sedan Trips</div>
+    <div class="kpi-val" id="kv-sedan">—</div>
+    <div class="kpi-sub" id="ks-sedan">Daily avg —</div>
+    <div class="kpi-spark"><canvas id="sp-sedan"></canvas></div>
+  </div>
+  <div class="kpi" style="--kc:linear-gradient(90deg,#059669,#6ee7b7);--ki:#d1fae5">
+    <div class="kpi-top"><div class="kpi-icon">⚡</div><span class="kpi-badge g">EV</span></div>
+    <div class="kpi-label">EV Sedan Trips</div>
+    <div class="kpi-val" id="kv-ev">—</div>
+    <div class="kpi-sub" id="ks-ev">Electric fleet</div>
+    <div class="kpi-spark"><canvas id="sp-ev"></canvas></div>
+  </div>
+  <div class="kpi" style="--kc:linear-gradient(90deg,#0891b2,#67e8f9);--ki:#cffafe">
+    <div class="kpi-top"><div class="kpi-icon">🚐</div><span class="kpi-badge" style="background:#cffafe;color:#0e7490">MUV</span></div>
+    <div class="kpi-label">MUV Trips</div>
+    <div class="kpi-val" id="kv-muv">—</div>
+    <div class="kpi-sub" id="ks-muv">Multi utility</div>
+    <div class="kpi-spark"><canvas id="sp-muv"></canvas></div>
+  </div>
+  <div class="kpi" style="--kc:linear-gradient(90deg,#dc2626,#f87171);--ki:#fee2e2">
+    <div class="kpi-top"><div class="kpi-icon">🚌</div><span class="kpi-badge r">TT</span></div>
+    <div class="kpi-label">TT Trips</div>
+    <div class="kpi-val" id="kv-tt">—</div>
+    <div class="kpi-sub" id="ks-tt">Tempo travellers</div>
+    <div class="kpi-spark"><canvas id="sp-tt"></canvas></div>
+  </div>
+</div>
+
+<!-- ═══ ROW 2: Main Charts ═══ -->
+<div class="sec-hdr"><div class="sec-title">📈 Trip & Performance Trends</div><div class="sec-line"></div></div>
+<div class="grid g32">
+  <div class="panel">
+    <div class="panel-accent-l" style="background:linear-gradient(180deg,#2563eb,#7c3aed)"></div>
+    <div class="panel-hdr">
+      <div class="panel-title"><span class="panel-dot" style="background:#2563eb"></span>Daily Trip Volume — All Vehicle Types</div>
+      <div style="display:flex;gap:8px">
+        <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>Sedan</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#059669"></span>EV</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#0891b2"></span>MUV</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#dc2626"></span>TT</span>
+      </div>
+    </div>
+    <div class="chart-box ch180"><canvas id="chart-trips-stacked"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-accent-l" style="background:linear-gradient(180deg,#f59e0b,#dc2626)"></div>
+    <div class="panel-hdr">
+      <div class="panel-title"><span class="panel-dot" style="background:#7c3aed"></span>Fleet Mix & Monthly Split</div>
+      <div class="panel-meta">Trip distribution</div>
+    </div>
+    <div class="chart-box ch170"><canvas id="chart-fleet-donut"></canvas></div>
+    <div id="fleet-donut-legend" style="margin-top:10px;display:flex;flex-direction:column;gap:5px;"></div>
+  </div>
+</div>
+
+<!-- ═══ ROW 3: OTA + OTD ═══ -->
+<div class="grid g2">
+  <div class="panel">
+    <div class="panel-accent-l" style="background:linear-gradient(180deg,#059669,#34d399)"></div>
+    <div class="panel-hdr">
+      <div class="panel-title"><span class="panel-dot" style="background:#059669"></span>OTA % — On-Time Arrival Daily Trend</div>
+      <div style="display:flex;gap:6px">
+        <span class="panel-meta" style="color:#059669">— OTA</span>
+        <span class="panel-meta">Target 95%</span>
+      </div>
+    </div>
+    <div class="chart-box ch140"><canvas id="chart-ota"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-accent-l" style="background:linear-gradient(180deg,#0891b2,#22d3ee)"></div>
+    <div class="panel-hdr">
+      <div class="panel-title"><span class="panel-dot" style="background:#0891b2"></span>OTD % — On-Time Drop Daily Trend</div>
+      <div style="display:flex;gap:6px">
+        <span class="panel-meta" style="color:#0891b2">— OTD</span>
+        <span class="panel-meta">Target 99%</span>
+      </div>
+    </div>
+    <div class="chart-box ch140"><canvas id="chart-otd"></canvas></div>
+  </div>
+</div>
+
+<!-- ═══ ROW 4: Performance Score + Delay Analysis ═══ -->
+<div class="sec-hdr"><div class="sec-title">⚡ Performance & Delay Analysis</div><div class="sec-line"></div></div>
+<div class="grid g211">
+  <div class="panel">
+    <div class="panel-accent-l" style="background:linear-gradient(180deg,#dc2626,#ea580c,#d97706)"></div>
+    <div class="panel-hdr">
+      <div class="panel-title"><span class="panel-dot" style="background:#dc2626"></span>Delay Cause Breakdown — Pickup & Drop</div>
+      <div class="panel-meta">Incident counts</div>
+    </div>
+    <div class="grid g2" style="gap:12px;margin-bottom:0">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">📍 PICKUP (OTA)</div>
+        <div id="ota-delay-bars"></div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">📍 DROP (OTD)</div>
+        <div id="otd-delay-bars"></div>
+      </div>
+    </div>
+    <div class="chart-box ch100" style="margin-top:16px"><canvas id="chart-delay-trend"></canvas></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hdr"><div class="panel-title"><span class="panel-dot" style="background:#059669"></span>Overall Fleet Score</div></div>
+    <div class="score-wrap" id="fleet-score-wrap">
+      <div class="score-ring" id="score-ring" style="--score-c:#059669;--score-p:95%">
+        <div class="score-inner">
+          <div class="score-val" id="score-val" style="color:#059669">—</div>
+          <div class="score-lbl">Fleet Score</div>
+        </div>
+      </div>
+      <div class="score-items" id="score-items"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hdr"><div class="panel-title"><span class="panel-dot" style="background:#7c3aed"></span>Monthly Summary</div></div>
+    <div id="monthly-summary"></div>
+  </div>
+</div>
+
+<!-- ═══ ROW 5: Delay Trend + Driver Delay ═══ -->
+<div class="grid g2">
+  <div class="panel">
+    <div class="panel-accent-l" style="background:linear-gradient(180deg,#dc2626,#d97706)"></div>
+    <div class="panel-hdr">
+      <div class="panel-title"><span class="panel-dot" style="background:#dc2626"></span>Monthly Delay Cause Comparison</div>
+      <div class="legend" style="margin-bottom:0">
+        <span class="legend-item"><span class="legend-dot" style="background:#dc2626"></span>Driver</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#d97706"></span>Employee</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#7c3aed"></span>Traffic</span>
+      </div>
+    </div>
+    <div class="chart-box ch160"><canvas id="chart-delay-monthly"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-accent-l" style="background:linear-gradient(180deg,#dc2626,#ea580c)"></div>
+    <div class="panel-hdr">
+      <div class="panel-title"><span class="panel-dot" style="background:#dc2626"></span>Driver Delay % Trend</div>
+      <div style="display:flex;gap:6px">
+        <span class="panel-meta" style="color:#dc2626">OTA Driver %</span>
+        <span class="panel-meta" style="color:#ea580c">OTD Driver %</span>
+      </div>
+    </div>
+    <div class="chart-box ch160"><canvas id="chart-driver-delay"></canvas></div>
+  </div>
+</div>
+
+<!-- ═══ ROW 6: HC vs Trips + Occupancy ═══ -->
+<div class="sec-hdr"><div class="sec-title">🚗 Fleet Deep Dive</div><div class="sec-line"></div></div>
+<div class="grid g2">
+  <div class="panel">
+    <div class="panel-accent-l" style="background:linear-gradient(180deg,#f59e0b,#059669)"></div>
+    <div class="panel-hdr">
+      <div class="panel-title"><span class="panel-dot" style="background:#f59e0b"></span>Sedan & EV — HC vs Trips Daily</div>
+      <div style="display:flex;gap:6px">
+        <span class="panel-meta" style="color:#f59e0b">▬ HC</span>
+        <span class="panel-meta" style="color:#059669">▬ Trips</span>
+      </div>
+    </div>
+    <div class="chart-box ch150"><canvas id="chart-sedan-hc"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-accent-l" style="background:linear-gradient(180deg,#0891b2,#dc2626)"></div>
+    <div class="panel-hdr">
+      <div class="panel-title"><span class="panel-dot" style="background:#0891b2"></span>MUV & TT — HC vs Trips Daily</div>
+      <div style="display:flex;gap:6px">
+        <span class="panel-meta" style="color:#0891b2">▬ HC</span>
+        <span class="panel-meta" style="color:#dc2626">▬ Trips</span>
+      </div>
+    </div>
+    <div class="chart-box ch150"><canvas id="chart-muv-hc"></canvas></div>
+  </div>
+</div>
+
+<div class="grid g4">
+  <div class="panel">
+    <div class="panel-accent-l" style="background:#f59e0b"></div>
+    <div class="panel-hdr"><div class="panel-title" style="font-size:12px"><span class="panel-dot" style="background:#f59e0b"></span>Sedan Daily</div></div>
+    <div class="chart-box ch90"><canvas id="chart-sedan-daily"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-accent-l" style="background:#059669"></div>
+    <div class="panel-hdr"><div class="panel-title" style="font-size:12px"><span class="panel-dot" style="background:#059669"></span>EV Daily</div></div>
+    <div class="chart-box ch90"><canvas id="chart-ev-daily"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-accent-l" style="background:#0891b2"></div>
+    <div class="panel-hdr"><div class="panel-title" style="font-size:12px"><span class="panel-dot" style="background:#0891b2"></span>MUV Daily</div></div>
+    <div class="chart-box ch90"><canvas id="chart-muv-daily"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-accent-l" style="background:#dc2626"></div>
+    <div class="panel-hdr"><div class="panel-title" style="font-size:12px"><span class="panel-dot" style="background:#dc2626"></span>TT Daily</div></div>
+    <div class="chart-box ch90"><canvas id="chart-tt-daily"></canvas></div>
+  </div>
+</div>
+
+<!-- ═══ ROW 7: Occupancy + Escort ═══ -->
+<div class="grid g2">
+  <div class="panel">
+    <div class="panel-accent-l" style="background:linear-gradient(180deg,#dc2626,#f59e0b)"></div>
+    <div class="panel-hdr">
+      <div class="panel-title"><span class="panel-dot" style="background:#dc2626"></span>TT Occupancy Ratio — Daily (Avg Pax/Vehicle)</div>
+      <div class="panel-meta">Target ≥ 8</div>
+    </div>
+    <div class="chart-box ch130"><canvas id="chart-tt-occ"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-accent-l" style="background:linear-gradient(180deg,#d97706,#059669)"></div>
+    <div class="panel-hdr">
+      <div class="panel-title"><span class="panel-dot" style="background:#d97706"></span>Escort vs Security Guards — Daily Ratio</div>
+      <div class="panel-meta">Escort efficiency</div>
+    </div>
+    <div class="chart-box ch130"><canvas id="chart-escort"></canvas></div>
+  </div>
+</div>
+
+<!-- ═══ ROW 8: OTA Heatmap ═══ -->
+<div class="grid g32">
+  <div class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title"><span class="panel-dot" style="background:#0891b2"></span>OTA % — Daily Heatmap Calendar</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:10px;color:var(--muted)">Poor</span>
+        <div style="display:flex;gap:2px">
+          <div style="width:16px;height:10px;border-radius:2px;background:#fca5a5"></div>
+          <div style="width:16px;height:10px;border-radius:2px;background:#fbbf24"></div>
+          <div style="width:16px;height:10px;border-radius:2px;background:#86efac"></div>
+          <div style="width:16px;height:10px;border-radius:2px;background:#22d3ee"></div>
+          <div style="width:16px;height:10px;border-radius:2px;background:#2563eb"></div>
+        </div>
+        <span style="font-size:10px;color:var(--muted)">Excellent</span>
+      </div>
+    </div>
+    <div class="hm-wrap"><div id="heatmap" class="hm-grid"></div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><div class="panel-title"><span class="panel-dot" style="background:#7c3aed"></span>Headcount Trend — Daily</div></div>
+    <div class="chart-box ch170"><canvas id="chart-hc"></canvas></div>
+  </div>
+</div>
+
+<!-- ═══ ROW 9: Fleet Table ═══ -->
+<div class="sec-hdr"><div class="sec-title">📋 Fleet Summary Table</div><div class="sec-line"></div></div>
+<div class="panel">
+  <table class="data-table" id="fleet-table"></table>
+</div>
+
+<!-- ═══ ROW 10: Smart Insights ═══ -->
+<div class="sec-hdr" style="margin-top:8px"><div class="sec-title">🧠 Smart Analysis & Recommendations</div><div class="sec-line"></div></div>
+<div class="grid g2">
+  <div class="panel">
+    <div class="panel-hdr"><div class="panel-title">💡 AI Observations</div></div>
+    <div id="insights-good"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><div class="panel-title">⚠️ Action Required</div></div>
+    <div id="insights-warn"></div>
+  </div>
+</div>
+
+<!-- ═══ ROW 11: Scatter + Correlation ═══ -->
+<div class="sec-hdr"><div class="sec-title">🔬 Advanced Analytics</div><div class="sec-line"></div></div>
+<div class="grid g3">
+  <div class="panel">
+    <div class="panel-hdr"><div class="panel-title"><span class="panel-dot" style="background:#2563eb"></span>HC vs Trips — Correlation</div></div>
+    <div class="chart-box ch160"><canvas id="chart-scatter"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><div class="panel-title"><span class="panel-dot" style="background:#059669"></span>OTA Distribution — Day-of-Week</div></div>
+    <div class="chart-box ch160"><canvas id="chart-dow"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><div class="panel-title"><span class="panel-dot" style="background:#7c3aed"></span>Weekly Trip Volume Pattern</div></div>
+    <div class="chart-box ch160"><canvas id="chart-weekly"></canvas></div>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="panel">
+    <div class="panel-hdr"><div class="panel-title"><span class="panel-dot" style="background:#dc2626"></span>Delay % vs Total Trips — Scatter</div></div>
+    <div class="chart-box ch150"><canvas id="chart-delay-scatter"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><div class="panel-title"><span class="panel-dot" style="background:#d97706"></span>Escort Guard Ratio Trend</div></div>
+    <div class="chart-box ch150"><canvas id="chart-ratio"></canvas></div>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<div id="toast">✓ Data loaded</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// SHEET CONFIG
+// ════════════════════════════════════════════════════════
+const SHEET_ID = '1lGUDaLF7NuxhaS_jE524e3LDmOvESKU_J6cgNroMlIE';
+const GID = '34405089';
+// Multiple export URL formats to try
+const SHEET_URLS = [
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${GID}`,
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}`,
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&id=${SHEET_ID}&gid=${GID}`,
+];
+const PROXIES = [
+  u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+  u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  u => `https://cors.sh/${u}`,
+  u => `https://thingproxy.freeboard.io/fetch/${u}`,
+];
+
+let RAW_ALL = [];
+let FILTERED = [];
+const $ = id => document.getElementById(id);
+const fmt = (n, d=0) => n?.toLocaleString('en-IN', {maximumFractionDigits:d}) ?? '—';
+const fmtK = n => n >= 1000 ? (n/1000).toFixed(1)+'K' : fmt(n);
+
+// ════════════════════════════════════════════════════════
+// CHART DEFAULTS
+// ════════════════════════════════════════════════════════
+Chart.defaults.font.family = "'Outfit', sans-serif";
+Chart.defaults.font.size = 10;
+Chart.defaults.color = '#6b7fa3';
+Chart.defaults.borderColor = 'rgba(221,229,240,.6)';
+const charts = {};
+function mc(id, cfg) {
+  if(charts[id]) { charts[id].destroy(); delete charts[id]; }
+  const el = $(id); if(!el) return;
+  // Ensure canvas fills its container
+  const parent = el.parentElement;
+  if(parent && parent.classList.contains('chart-box')) {
+    el.style.width = '100%';
+    el.style.height = '100%';
+  }
+  if(cfg.options) {
+    cfg.options.responsive = true;
+    cfg.options.maintainAspectRatio = false;
+  }
+  charts[id] = new Chart(el, cfg);
+}
+const TT_CFG = {
+  backgroundColor:'rgba(15,30,61,.93)',
+  titleColor:'#93c5fd',
+  bodyColor:'#e8edf5',
+  borderColor:'rgba(37,99,235,.4)',
+  borderWidth:1,
+  padding:12,
+  cornerRadius:10,
+  titleFont:{size:11,weight:'700'},
+  bodyFont:{size:12,weight:'600'},
+  displayColors:true,
+  boxWidth:9, boxHeight:9, boxPadding:4,
+};
+// Shared interaction config — shows tooltip for all datasets at a hovered index
+const INTERACT = {
+  mode:'index',
+  intersect:false,
+};
+// Shared line chart options for hover points
+const HOVER_POINT = {
+  pointRadius:0,
+  pointHoverRadius:6,
+  pointHoverBorderWidth:2,
+  pointHoverBackgroundColor:'#fff',
+};
+const GRID_CFG = { color:'rgba(221,229,240,.7)' };
+
+// Crosshair plugin — draws a vertical dashed line at hovered index
+const crosshairPlugin = {
+  id:'crosshair',
+  afterDraw(chart) {
+    const {ctx, chartArea:{top,bottom}, scales:{x}} = chart;
+    const active = chart._active || chart.tooltip?._active;
+    if(!active || !active.length) return;
+    const pt = active[0];
+    if(!pt) return;
+    const xPos = x.getPixelForValue(pt.index ?? pt.dataIndex);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(xPos, top);
+    ctx.lineTo(xPos, bottom);
+    ctx.strokeStyle = 'rgba(37,99,235,.35)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4,4]);
+    ctx.stroke();
+    ctx.restore();
+  }
+};
+
+// ════════════════════════════════════════════════════════
+// CSV PARSER — handles quoted fields, BOM, various formats
+// ════════════════════════════════════════════════════════
+function splitCSVLine(line) {
+  const result = [];
+  let cur = '', inQ = false;
+  for(let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if(ch === '"') {
+      if(inQ && line[i+1] === '"') { cur += '"'; i++; }
+      else inQ = !inQ;
+    } else if(ch === ',' && !inQ) {
+      result.push(cur.trim()); cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+function parseCSV(txt) {
+  // Strip BOM and normalize line endings
+  txt = txt.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const rows = [];
+  const lines = txt.trim().split('\n');
+
+  // Find the actual data header row (contains "Date")
+  let headerIdx = -1;
+  for(let i = 0; i < Math.min(8, lines.length); i++) {
+    const cells = splitCSVLine(lines[i]);
+    if(cells.some(c => c.toLowerCase().replace(/"/g,'').trim() === 'date')) {
+      headerIdx = i; break;
+    }
+  }
+  if(headerIdx < 0) {
+    console.warn('CSV: No header row with "Date" found. First line:', lines[0]);
+    return [];
+  }
+
+  const rawHdrs = splitCSVLine(lines[headerIdx]);
+  const hdrs = rawHdrs.map(h => h.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''));
+  console.log('CSV headers:', hdrs.slice(0, 20));
+
+  for(let i = headerIdx + 1; i < lines.length; i++) {
+    const line = lines[i];
+    if(!line.trim()) continue;
+    const vals = splitCSVLine(line);
+    if(!vals[0] || !vals[0].match(/\d/)) continue;
+    const row = {};
+    hdrs.forEach((h, j) => { row[h] = vals[j] ?? ''; });
+    const parsed = parseRow(row, hdrs);
+    if(parsed) rows.push(parsed);
+  }
+  console.log('CSV parsed rows:', rows.length);
+  return rows;
+}
+
+function parseRow(r, hdrs) {
+  const num = (v, def=0) => {
+    if(v === undefined || v === null || v === '') return def;
+    const n = parseFloat(String(v).replace(/%/g,'').replace(/,/g,'').trim());
+    return isNaN(n) ? def : n;
+  };
+
+  // STRICT POSITIONAL MAPPING — from your exact sheet screenshot:
+  // Col 0 = A = Date
+  // Col 1 = B = Driver Delay (OTA/Pickup)
+  // Col 2 = C = Early (OTA)
+  // Col 3 = D = Employee Delay (OTA)
+  // Col 4 = E = Traffic Delay (OTA)
+  // Col 5 = F = Total (OTA)
+  // Col 6 = G = OTA %
+  // Col 7 = H = Driver delay % (OTA)
+  // Col 8 = I = Driver on-time (OTA)
+  // Col 9 = J = Driver Delay (OTD/Drop)
+  // Col 10= K = Early (OTD)
+  // Col 11= L = Employee Delay (OTD)
+  // Col 12= M = Traffic Delay (OTD)
+  // Col 13= N = Total (OTD)
+  // Col 14= O = OTD %
+  // Col 15= P = Driver delay % (OTD)
+  // Col 16= Q = Driver on-time (OTD)
+  // Col 17= R = Escort Guard Trips
+  // Col 18= S = No. of Security
+  // Col 19= T = Ratio
+  // Col 20= U = Sedan HC
+  // Col 21= V = Sedan Trips
+  // Col 22= W = EV Sedan HC
+  // Col 23= X = EV Sedan Trips
+  // Col 24= Y = MUV HC
+  // Col 25= Z = MUV Trips
+  // Col 26= AA = TT HC
+  // Col 27= AB = TT Trips
+  // Col 28= AC = Sedan Occupancy
+  // Col 29= AD = MUV Occupancy
+  // Col 30= AE = TT Occupancy
+
+  const keys = hdrs || Object.keys(r);
+  const byIdx = (i) => r[keys[i]] ?? '';
+
+  // Parse date — handles "1-Jan", "01-Jan", "1-January" etc
+  let dateStr = (byIdx(0) || '').replace(/"/g,'').trim();
+  let dateObj = null, month = '';
+  const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11,
+    january:0,february:1,march:2,april:3,june:5,july:6,august:7,september:8,october:9,november:10,december:11};
+  const dparts = dateStr.split(/[-\/\s]/);
+  if(dparts.length >= 2) {
+    const d = parseInt(dparts[0]), mkey = dparts[1].toLowerCase().slice(0,3);
+    if(!isNaN(d) && MONTHS[mkey] !== undefined) {
+      month = mkey;
+      dateObj = new Date(2026, MONTHS[mkey], d);
+    }
+  }
+  if(!dateStr.match(/\d/)) return null;
+
+  return {
+    date: dateStr, dateObj, month,
+    // ── OTA (Pickup) delay causes ──
+    ota_driver:  num(byIdx(1)),   // B: Driver Delay (OTA)
+    ota_early:   num(byIdx(2)),   // C: Early (OTA)
+    ota_emp:     num(byIdx(3)),   // D: Employee Delay (OTA)
+    ota_traffic: num(byIdx(4)),   // E: Traffic Delay (OTA)
+    ota_total:   num(byIdx(5)),   // F: Total (OTA)
+    ota:         num(byIdx(6)),   // G: OTA %
+    // ── OTD (Drop) delay causes ──
+    otd_driver:  num(byIdx(9)),   // J: Driver Delay (OTD)
+    otd_early:   num(byIdx(10)),  // K: Early (OTD)
+    otd_emp:     num(byIdx(11)),  // L: Employee Delay (OTD)
+    otd_traffic: num(byIdx(12)),  // M: Traffic Delay (OTD)
+    otd_total:   num(byIdx(13)),  // N: Total (OTD)
+    otd:         num(byIdx(14)),  // O: OTD %
+    // ── Security / Escort ──
+    escort_trips: num(byIdx(17)), // R: Escort Guard Trips
+    security:     num(byIdx(18)), // S: No. of Security
+    ratio:        num(byIdx(19)), // T: Ratio
+    // ── Vehicle HC & Trips ──
+    sedan_hc:    num(byIdx(20)),  // U: Sedan HC
+    sedan_trips: num(byIdx(21)),  // V: Sedan Trips
+    ev_hc:       num(byIdx(22)),  // W: EV Sedan HC
+    ev_trips:    num(byIdx(23)),  // X: EV Sedan Trips
+    muv_hc:      num(byIdx(24)),  // Y: MUV HC
+    muv_trips:   num(byIdx(25)),  // Z: MUV Trips
+    tt_hc:       num(byIdx(26)),  // AA: TT HC
+    tt_trips:    num(byIdx(27)),  // AB: TT Trips
+    // ── Occupancy ──
+    sedan_occ:   num(byIdx(28)),  // AC: Sedan Occupancy
+    muv_occ:     num(byIdx(29)),  // AD: MUV Occupancy
+    tt_occ:      num(byIdx(30)),  // AE: TT Occupancy
+  };
+}
+
+// ════════════════════════════════════════════════════════
+// LIVE FETCH
+// ════════════════════════════════════════════════════════
+async function tryLiveFetch() {
+  const icon = $('refresh-icon');
+  icon.className = 'spinning';
+  $('stext').textContent = '⟳ Connecting…';
+
+  // Try every combination of URL × proxy
+  for(const sheetUrl of SHEET_URLS) {
+    for(const mkProxy of PROXIES) {
+      try {
+        const url = mkProxy(sheetUrl);
+        $('stext').textContent = '⟳ Trying…';
+        const res = await fetch(url, {
+          signal: AbortSignal.timeout(12000),
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if(!res.ok) continue;
+        const txt = await res.text();
+        if(!txt || txt.length < 300) continue;
+        // Strip HTML error pages
+        if(txt.trim().startsWith('<')) continue;
+        const rows = parseCSV(txt);
+        if(rows.length >= 5) {
+          RAW_ALL = rows;
+          setStatus('live');
+          applyFilters();
+          showToast('✓ Live data: ' + rows.length + ' records loaded', 'success');
+          icon.className = '';
+          return;
+        }
+      } catch(e) { /* try next combination */ }
+    }
+  }
+
+  // All proxies failed — use fallback embedded data
+  setStatus('cached');
+  icon.className = '';
+  if(RAW_ALL.length === 0) {
+    RAW_ALL = FALLBACK_DATA;
+    applyFilters();
+  }
+  showToast('⚠ Network unavailable — showing embedded data', 'warn');
+}
+
+function setStatus(st) {
+  const badge = $('sbadge');
+  if(st === 'live') {
+    $('stext').textContent = `● ${RAW_ALL.length} records · ${new Date().toLocaleTimeString()}`;
+    badge.textContent = '● LIVE'; badge.className = 'status-badge live';
+  } else {
+    $('stext').textContent = `⚠ Cached · ${RAW_ALL.length} records`;
+    badge.textContent = '● CACHED'; badge.className = 'status-badge cached';
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// FILTERS
+// ════════════════════════════════════════════════════════
+function setRange(r) {
+  document.querySelectorAll('.qbtn').forEach(b => b.classList.remove('active'));
+  event?.target?.classList.add('active');
+  const d = $('date-from'), dt = $('date-to');
+  if(r==='all') { d.value=''; dt.value=''; }
+  else if(r==='jan') { d.value='2026-01-01'; dt.value='2026-01-31'; }
+  else if(r==='feb') { d.value='2026-02-01'; dt.value='2026-02-28'; }
+  else if(r==='mar') { d.value='2026-03-01'; dt.value='2026-03-31'; }
+  applyFilters();
+}
+
+function applyFilters() {
+  const from = $('date-from').value ? new Date($('date-from').value) : null;
+  const to = $('date-to').value ? new Date($('date-to').value + 'T23:59:59') : null;
+  const veh = $('vehicle-filter')?.value || 'all';
+
+  FILTERED = RAW_ALL.filter(r => {
+    if(from && r.dateObj && r.dateObj < from) return false;
+    if(to && r.dateObj && r.dateObj > to) return false;
+    return true;
+  });
+
+  $('filter-info').textContent = `${FILTERED.length} records selected`;
+  $('kpi-period-badge').textContent = `${FILTERED.length} days`;
+
+  if(FILTERED.length > 0) {
+    const first = FILTERED[0].date, last = FILTERED[FILTERED.length-1].date;
+    $('hdr-period').textContent = `${first} – ${last}`;
+  }
+
+  renderAll(veh);
+}
+
+// ════════════════════════════════════════════════════════
+// RENDER ALL
+// ════════════════════════════════════════════════════════
+function renderAll(veh='all') {
+  if(FILTERED.length === 0) return;
+  renderKPIs(veh);
+  renderMainCharts(veh);
+  renderPerformanceCharts();
+  renderFleetCharts(veh);
+  renderFleetTable();
+  renderHeatmap();
+  renderInsights();
+  renderAdvanced();
+  // Force Chart.js resize after paint
+  requestAnimationFrame(() => {
+    Object.values(charts).forEach(c => { try { c.resize(); } catch(e){} });
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// KPIs
+// ════════════════════════════════════════════════════════
+function renderKPIs(veh) {
+  const D = FILTERED;
+  const totalTrips = D.reduce((s,r)=>s+r.sedan_trips+r.ev_trips+r.muv_trips+r.tt_trips, 0);
+  const totalHC = D.reduce((s,r)=>s+r.sedan_hc+r.ev_hc+r.muv_hc+r.tt_hc, 0);
+  const validOTA = D.filter(r=>r.ota>0);
+  const avgOTA = validOTA.length ? validOTA.reduce((s,r)=>s+r.ota,0)/validOTA.length : 0;
+  const validOTD = D.filter(r=>r.otd>0);
+  const avgOTD = validOTD.length ? validOTD.reduce((s,r)=>s+r.otd,0)/validOTD.length : 0;
+  const escort = D.reduce((s,r)=>s+r.escort_trips,0);
+  const sedan = D.reduce((s,r)=>s+r.sedan_trips,0);
+  const ev = D.reduce((s,r)=>s+r.ev_trips,0);
+  const muv = D.reduce((s,r)=>s+r.muv_trips,0);
+  const tt = D.reduce((s,r)=>s+r.tt_trips,0);
+
+  $('kv-trips').textContent = fmtK(totalTrips);
+  $('ks-trips').textContent = `Avg ${fmt(totalTrips/D.length,0)}/day`;
+  $('kv-hc').textContent = fmtK(totalHC);
+  $('kv-ota').textContent = avgOTA.toFixed(1)+'%';
+  $('kv-otd').textContent = avgOTD.toFixed(1)+'%';
+  $('kv-escort').textContent = fmtK(escort);
+  $('kv-sedan').textContent = fmtK(sedan);
+  $('ks-sedan').textContent = `Avg ${(sedan/D.length).toFixed(0)}/day`;
+  $('kv-ev').textContent = fmtK(ev);
+  $('ks-ev').textContent = `Avg ${(ev/D.length).toFixed(0)}/day`;
+  $('kv-muv').textContent = fmtK(muv);
+  $('ks-muv').textContent = `Avg ${(muv/D.length).toFixed(0)}/day`;
+  $('kv-tt').textContent = fmtK(tt);
+  $('ks-tt').textContent = `Avg ${(tt/D.length).toFixed(0)}/day`;
+
+  // badges
+  const otaD = avgOTA - 95;
+  const otaDEl = $('kb-ota');
+  otaDEl.textContent = (otaD>=0?'▲ +':'▼ ')+otaD.toFixed(1)+'%';
+  otaDEl.className = 'kpi-badge '+(otaD>=0?'g':'r');
+
+  const otdD = avgOTD - 99;
+  const otdDEl = $('kb-otd');
+  otdDEl.textContent = (otdD>=0?'▲ +':'▼ ')+otdD.toFixed(1)+'%';
+  otdDEl.className = 'kpi-badge '+(otdD>=0?'g':'r');
+
+  // Sparklines
+  spark('sp-trips', D.map(r=>r.sedan_trips+r.ev_trips+r.muv_trips+r.tt_trips), '#2563eb');
+  spark('sp-hc', D.map(r=>r.sedan_hc+r.ev_hc+r.muv_hc+r.tt_hc), '#7c3aed');
+  spark('sp-ota', D.map(r=>r.ota||0), avgOTA>=95?'#059669':'#dc2626');
+  spark('sp-otd', D.map(r=>r.otd||0), avgOTD>=99?'#0891b2':'#dc2626');
+  spark('sp-escort', D.map(r=>r.escort_trips), '#d97706');
+  spark('sp-sedan', D.map(r=>r.sedan_trips), '#f59e0b');
+  spark('sp-ev', D.map(r=>r.ev_trips), '#059669');
+  spark('sp-muv', D.map(r=>r.muv_trips), '#0891b2');
+  spark('sp-tt', D.map(r=>r.tt_trips), '#dc2626');
+
+  // Fleet score
+  const score = ((avgOTA*0.4 + avgOTD*0.4 + Math.min(100,(ev/(sedan+ev||1))*100+80)*0.2)).toFixed(1);
+  const scoreEl = $('score-val');
+  scoreEl.textContent = score;
+  const sc = parseFloat(score);
+  const scoreColor = sc>=98?'#059669':sc>=95?'#0891b2':sc>=90?'#d97706':'#dc2626';
+  scoreEl.style.color = scoreColor;
+  const ring = $('score-ring');
+  ring.style.setProperty('--score-c', scoreColor);
+  ring.style.setProperty('--score-p', Math.min(100,sc)+'%');
+
+  $('score-items').innerHTML = [
+    {n:'OTA Score',v:avgOTA.toFixed(1)+'%',p:avgOTA,c:'#059669'},
+    {n:'OTD Score',v:avgOTD.toFixed(1)+'%',p:avgOTD,c:'#0891b2'},
+    {n:'EV Adoption',v:((ev/(sedan+ev||1))*100).toFixed(1)+'%',p:(ev/(sedan+ev||1))*100,c:'#7c3aed'},
+    {n:'Trip Efficiency',v:((totalTrips/(totalHC||1))*10).toFixed(2),p:Math.min(100,(totalTrips/(totalHC||1))*10),c:'#d97706'},
+  ].map(i=>`<div class="score-item">
+    <span class="score-item-name">${i.n}</span>
+    <div class="score-item-bar"><div class="score-item-fill" style="width:${Math.min(100,i.p)}%;background:${i.c}"></div></div>
+    <span class="score-item-val">${i.v}</span>
+  </div>`).join('');
+
+  // Monthly summary
+  const months = getMonths();
+  $('monthly-summary').innerHTML = months.map(([m,d])=>`
+    <div class="stat-row">
+      <span class="stat-key">${m.toUpperCase()} Trips</span>
+      <span class="stat-val">${fmtK(d.trips)}</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-key">${m.toUpperCase()} Avg OTA</span>
+      <span class="stat-val" style="color:${d.ota_n?d.ota_sum/d.ota_n>=95?'#059669':'#dc2626':'var(--muted)'}">${d.ota_n?(d.ota_sum/d.ota_n).toFixed(1)+'%':'—'}</span>
+    </div>
+  `).join('<div style="height:6px"></div>');
+}
+
+// ════════════════════════════════════════════════════════
+// MAIN CHARTS
+// ════════════════════════════════════════════════════════
+function renderMainCharts(veh) {
+  const D = FILTERED;
+  const labels = D.map(r=>r.date.slice(0,5));
+
+  // Stacked trip bar
+  mc('chart-trips-stacked', {
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Sedan',data:D.map(r=>r.sedan_trips),backgroundColor:'rgba(245,158,11,.85)',borderRadius:2,borderWidth:0},
+      {label:'EV',data:D.map(r=>r.ev_trips),backgroundColor:'rgba(5,150,105,.85)',borderRadius:0,borderWidth:0},
+      {label:'MUV',data:D.map(r=>r.muv_trips),backgroundColor:'rgba(8,145,178,.85)',borderRadius:0,borderWidth:0},
+      {label:'TT',data:D.map(r=>r.tt_trips),backgroundColor:'rgba(220,38,38,.85)',borderRadius:0,borderWidth:0},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:INTERACT,
+      plugins:{
+        legend:{display:false},
+        tooltip:{...TT_CFG,
+          callbacks:{
+            title:ctx=>ctx[0]?D[ctx[0].dataIndex]?.date:'',
+            label:ctx=>`  ${ctx.dataset.label}: ${fmt(ctx.parsed.y)}`,
+            footer:ctx=>{
+              const tot = ctx.reduce((s,c)=>s+(c.parsed.y||0),0);
+              return `  Total: ${fmt(tot)}`;
+            }
+          }
+        }
+      },
+      scales:{
+        x:{stacked:true,grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0,autoSkip:true}},
+        y:{stacked:true,grid:GRID_CFG,ticks:{callback:v=>fmtK(v)}}
+      }
+    }
+  });
+
+  // Fleet donut
+  const sedanT = D.reduce((s,r)=>s+r.sedan_trips,0);
+  const evT = D.reduce((s,r)=>s+r.ev_trips,0);
+  const muvT = D.reduce((s,r)=>s+r.muv_trips,0);
+  const ttT = D.reduce((s,r)=>s+r.tt_trips,0);
+  const total = sedanT+evT+muvT+ttT;
+  const segs = [{l:'Sedan',v:sedanT,c:'#f59e0b'},{l:'EV',v:evT,c:'#059669'},{l:'MUV',v:muvT,c:'#0891b2'},{l:'TT',v:ttT,c:'#dc2626'}];
+  mc('chart-fleet-donut',{
+    type:'doughnut',
+    data:{labels:segs.map(s=>s.l),datasets:[{data:segs.map(s=>s.v),backgroundColor:segs.map(s=>s.c+'cc'),borderColor:segs.map(s=>s.c),borderWidth:2,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',
+      plugins:{legend:{display:false},tooltip:{...TT_CFG,callbacks:{label:ctx=>`${ctx.label}: ${fmtK(ctx.raw)} (${(ctx.raw/total*100).toFixed(1)}%)`}}}
+    }
+  });
+  $('fleet-donut-legend').innerHTML = segs.map(s=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><div style="display:flex;align-items:center;gap:8px"><div style="width:10px;height:10px;border-radius:2px;background:${s.c}"></div><span style="font-size:11px;color:var(--muted)">${s.l}</span></div><span style="font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace">${fmtK(s.v)} <span style="font-weight:400;color:var(--muted)">${(s.v/total*100).toFixed(1)}%</span></span></div>`).join('');
+
+  // OTA line
+  mc('chart-ota',{type:'line',
+    data:{labels,datasets:[
+      {data:D.map(r=>r.ota||null),label:'OTA %',borderColor:'#059669',backgroundColor:'rgba(5,150,105,.1)',fill:true,borderWidth:2.5,tension:.35,...HOVER_POINT},
+      {data:D.map(()=>95),label:'Target 95%',borderColor:'rgba(220,38,38,.5)',borderWidth:1.5,borderDash:[5,5],pointRadius:0,pointHoverRadius:0,fill:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:INTERACT,
+      plugins:{
+        legend:{display:false},
+        tooltip:{...TT_CFG,
+          callbacks:{
+            title:ctx=>ctx[0]?D[ctx[0].dataIndex]?.date:'',
+            label:ctx=>`  ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed(1)}%`
+          }
+        }
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0,autoSkip:true}},
+        y:{grid:GRID_CFG,min:80,max:101,ticks:{callback:v=>v+'%'}}
+      }
+    },
+    plugins:[crosshairPlugin]
+  });
+
+  // OTD line
+  mc('chart-otd',{type:'line',
+    data:{labels,datasets:[
+      {data:D.map(r=>r.otd||null),label:'OTD %',borderColor:'#0891b2',backgroundColor:'rgba(8,145,178,.1)',fill:true,borderWidth:2.5,tension:.35,...HOVER_POINT},
+      {data:D.map(()=>99),label:'Target 99%',borderColor:'rgba(220,38,38,.5)',borderWidth:1.5,borderDash:[5,5],pointRadius:0,pointHoverRadius:0,fill:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:INTERACT,
+      plugins:{
+        legend:{display:false},
+        tooltip:{...TT_CFG,
+          callbacks:{
+            title:ctx=>ctx[0]?D[ctx[0].dataIndex]?.date:'',
+            label:ctx=>`  ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed(1)}%`
+          }
+        }
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0,autoSkip:true}},
+        y:{grid:GRID_CFG,min:88,max:101,ticks:{callback:v=>v+'%'}}
+      }
+    },
+    plugins:[crosshairPlugin]
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// PERFORMANCE CHARTS
+// ════════════════════════════════════════════════════════
+function renderPerformanceCharts() {
+  const D = FILTERED;
+  const labels = D.map(r=>r.date.slice(0,5));
+
+  // Delay bars — only show TRUE delay causes (Driver, Employee, Traffic)
+  // "Early/On-Time" is NOT a delay — it is shown separately as a positive metric
+  function drawDelay(elId, driver, emp, traffic, ontime, total) {
+    const delayCauses = [
+      {l:'Driver Delay',   v:driver,  c:'#dc2626'},
+      {l:'Employee Delay', v:emp,     c:'#d97706'},
+      {l:'Traffic Delay',  v:traffic, c:'#7c3aed'},
+    ];
+    const totalDelays = driver + emp + traffic;
+    const delayMx = Math.max(driver, emp, traffic, 1);
+    const onTimePct = total > 0 ? (ontime / total * 100).toFixed(1) : '—';
+
+    $(elId).innerHTML = delayCauses.map(i=>`
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span style="font-size:10px;color:var(--muted);width:96px;flex-shrink:0">${i.l}</span>
+        <div style="flex:1;height:9px;background:var(--bg2);border-radius:4px;overflow:hidden">
+          <div style="height:100%;width:${i.v>0?Math.max(4,(i.v/delayMx)*100):0}%;background:${i.c};border-radius:4px;transition:width 1s ease"></div>
+        </div>
+        <span style="font-size:12px;font-weight:700;color:var(--ink);width:40px;text-align:right;font-family:'JetBrains Mono',monospace">${fmt(i.v)}</span>
+      </div>
+    `).join('')
+    + `<div style="margin-top:10px;padding:8px 10px;background:var(--bg2);border-radius:8px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:10px;color:var(--muted);font-weight:600">Total Delays</span>
+        <span style="font-size:12px;font-weight:800;color:#dc2626;font-family:'JetBrains Mono',monospace">${fmt(totalDelays)}</span>
+      </div>
+      <div style="margin-top:6px;padding:8px 10px;background:#d1fae5;border-radius:8px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:10px;color:#065f46;font-weight:600">✅ On-Time Trips</span>
+        <span style="font-size:12px;font-weight:800;color:#059669;font-family:'JetBrains Mono',monospace">${fmt(ontime)} <span style="font-weight:500;font-size:10px">(${onTimePct}%)</span></span>
+      </div>`;
+  }
+
+  drawDelay('ota-delay-bars',
+    D.reduce((s,r)=>s+r.ota_driver,0),
+    D.reduce((s,r)=>s+r.ota_emp,0),
+    D.reduce((s,r)=>s+r.ota_traffic,0),
+    D.reduce((s,r)=>s+r.ota_early,0),
+    D.reduce((s,r)=>s+r.ota_total,0)
+  );
+  drawDelay('otd-delay-bars',
+    D.reduce((s,r)=>s+r.otd_driver,0),
+    D.reduce((s,r)=>s+r.otd_emp,0),
+    D.reduce((s,r)=>s+r.otd_traffic,0),
+    D.reduce((s,r)=>s+r.otd_early,0),
+    D.reduce((s,r)=>s+r.otd_total,0)
+  );
+
+  // Delay trend line
+  mc('chart-delay-trend',{type:'line',
+    data:{labels,datasets:[
+      {data:D.map(r=>r.ota_driver),label:'OTA Driver Delays',borderColor:'#dc2626',backgroundColor:'rgba(220,38,38,.07)',fill:true,borderWidth:2,tension:.35,...HOVER_POINT},
+      {data:D.map(r=>r.otd_driver),label:'OTD Driver Delays',borderColor:'#d97706',backgroundColor:'rgba(217,119,6,.07)',fill:true,borderWidth:1.5,tension:.35,...HOVER_POINT},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:INTERACT,
+      plugins:{
+        legend:{position:'top',labels:{boxWidth:10,padding:12}},
+        tooltip:{...TT_CFG,callbacks:{
+          title:ctx=>ctx[0]?D[ctx[0].dataIndex]?.date:'',
+          label:ctx=>`  ${ctx.dataset.label}: ${fmt(ctx.parsed.y)}`
+        }}
+      },
+      scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0,autoSkip:true}},y:{grid:GRID_CFG,ticks:{callback:v=>fmt(v)}}}
+    },
+    plugins:[crosshairPlugin]
+  });
+
+  // Monthly delay
+  const months = getMonths();
+  mc('chart-delay-monthly',{type:'bar',
+    data:{
+      labels:months.map(([m])=>m.toUpperCase()),
+      datasets:[
+        {label:'Driver',data:months.map(([,d])=>d.ota_driver),backgroundColor:'rgba(220,38,38,.8)',borderRadius:4},
+        {label:'Employee',data:months.map(([,d])=>d.ota_emp),backgroundColor:'rgba(217,119,6,.8)',borderRadius:4},
+        {label:'Traffic',data:months.map(([,d])=>d.ota_traffic),backgroundColor:'rgba(124,58,237,.8)',borderRadius:4},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:10,padding:12}},tooltip:{...TT_CFG}},
+      scales:{x:{grid:{display:false}},y:{grid:GRID_CFG,ticks:{callback:v=>fmt(v)}}}
+    }
+  });
+
+  // Driver delay %
+  mc('chart-driver-delay',{type:'line',
+    data:{labels,datasets:[
+      {data:D.map(r=>{const t=r.ota_driver+r.ota_emp+r.ota_traffic+r.ota_early;return t>0?(r.ota_driver/t*100):0;}),label:'OTA Driver %',borderColor:'#dc2626',backgroundColor:'rgba(220,38,38,.08)',fill:true,borderWidth:2.5,tension:.35,...HOVER_POINT},
+      {data:D.map(r=>{const t=r.otd_driver+r.otd_emp+r.otd_traffic+r.otd_early;return t>0?(r.otd_driver/t*100):0;}),label:'OTD Driver %',borderColor:'#ea580c',backgroundColor:'rgba(234,88,12,.08)',fill:true,borderWidth:2,tension:.35,...HOVER_POINT},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:INTERACT,
+      plugins:{
+        legend:{position:'top',labels:{boxWidth:10,padding:12}},
+        tooltip:{...TT_CFG,callbacks:{
+          title:ctx=>ctx[0]?D[ctx[0].dataIndex]?.date:'',
+          label:ctx=>`  ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed(1)}%`
+        }}
+      },
+      scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0,autoSkip:true}},y:{grid:GRID_CFG,min:0,ticks:{callback:v=>v+'%'}}}
+    },
+    plugins:[crosshairPlugin]
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// FLEET CHARTS
+// ════════════════════════════════════════════════════════
+function renderFleetCharts(veh) {
+  const D = FILTERED;
+  const labels = D.map(r=>r.date.slice(0,5));
+
+  mc('chart-sedan-hc',{type:'line',
+    data:{labels,datasets:[
+      {data:D.map(r=>r.sedan_hc+r.ev_hc),label:'HC (Sedan+EV)',borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.07)',fill:true,borderWidth:2.5,tension:.35,...HOVER_POINT},
+      {data:D.map(r=>r.sedan_trips+r.ev_trips),label:'Trips (Sedan+EV)',borderColor:'#059669',backgroundColor:'rgba(5,150,105,.07)',fill:true,borderWidth:2,tension:.35,...HOVER_POINT},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:INTERACT,
+      plugins:{
+        legend:{position:'top',labels:{boxWidth:10}},
+        tooltip:{...TT_CFG,callbacks:{
+          title:ctx=>ctx[0]?D[ctx[0].dataIndex]?.date:'',
+          label:ctx=>`  ${ctx.dataset.label}: ${fmtK(ctx.parsed.y)}`
+        }}
+      },
+      scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0,autoSkip:true}},y:{grid:GRID_CFG,ticks:{callback:v=>fmtK(v)}}}
+    },
+    plugins:[crosshairPlugin]
+  });
+
+  mc('chart-muv-hc',{type:'line',
+    data:{labels,datasets:[
+      {data:D.map(r=>r.muv_hc+r.tt_hc),label:'HC (MUV+TT)',borderColor:'#0891b2',backgroundColor:'rgba(8,145,178,.07)',fill:true,borderWidth:2.5,tension:.35,...HOVER_POINT},
+      {data:D.map(r=>r.muv_trips+r.tt_trips),label:'Trips (MUV+TT)',borderColor:'#dc2626',backgroundColor:'rgba(220,38,38,.07)',fill:true,borderWidth:2,tension:.35,...HOVER_POINT},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:INTERACT,
+      plugins:{
+        legend:{position:'top',labels:{boxWidth:10}},
+        tooltip:{...TT_CFG,callbacks:{
+          title:ctx=>ctx[0]?D[ctx[0].dataIndex]?.date:'',
+          label:ctx=>`  ${ctx.dataset.label}: ${fmtK(ctx.parsed.y)}`
+        }}
+      },
+      scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0,autoSkip:true}},y:{grid:GRID_CFG,ticks:{callback:v=>fmtK(v)}}}
+    },
+    plugins:[crosshairPlugin]
+  });
+
+  const miniLine = (id, data, color, labelName) => mc(id,{type:'line',
+    data:{labels,datasets:[{data,label:labelName,borderColor:color,backgroundColor:color+'18',fill:true,borderWidth:2,tension:.35,...HOVER_POINT}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:INTERACT,
+      plugins:{
+        legend:{display:false},
+        tooltip:{...TT_CFG,callbacks:{
+          title:ctx=>ctx[0]?D[ctx[0].dataIndex]?.date:'',
+          label:ctx=>`  ${ctx.dataset.label}: ${fmt(ctx.parsed.y)}`
+        }}
+      },
+      scales:{x:{grid:{display:false},ticks:{maxTicksLimit:10,maxRotation:0,autoSkip:true}},y:{grid:GRID_CFG,ticks:{callback:v=>fmtK(v)}}}
+    },
+    plugins:[crosshairPlugin]
+  });
+
+  miniLine('chart-sedan-daily',D.map(r=>r.sedan_trips),'#f59e0b','Sedan Trips');
+  miniLine('chart-ev-daily',D.map(r=>r.ev_trips),'#059669','EV Trips');
+  miniLine('chart-muv-daily',D.map(r=>r.muv_trips),'#0891b2','MUV Trips');
+  miniLine('chart-tt-daily',D.map(r=>r.tt_trips),'#dc2626','TT Trips');
+
+  mc('chart-tt-occ',{type:'line',
+    data:{labels,datasets:[
+      {data:D.map(r=>r.tt_occ||null),label:'TT Occupancy',borderColor:'#dc2626',backgroundColor:'rgba(220,38,38,.08)',fill:true,borderWidth:2.5,tension:.35,...HOVER_POINT},
+      {data:D.map(()=>8),label:'Target ≥8',borderColor:'rgba(5,150,105,.5)',borderWidth:1.5,borderDash:[5,5],pointRadius:0,pointHoverRadius:0,fill:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:INTERACT,
+      plugins:{
+        legend:{position:'top',labels:{boxWidth:10}},
+        tooltip:{...TT_CFG,callbacks:{
+          title:ctx=>ctx[0]?D[ctx[0].dataIndex]?.date:'',
+          label:ctx=>`  ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed(2)}`
+        }}
+      },
+      scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0,autoSkip:true}},y:{grid:GRID_CFG,min:0,max:15}}
+    },
+    plugins:[crosshairPlugin]
+  });
+
+  mc('chart-escort',{type:'bar',
+    data:{labels,datasets:[
+      {label:'Escort Trips',data:D.map(r=>r.escort_trips),backgroundColor:'rgba(217,119,6,.7)',borderRadius:3,yAxisID:'y'},
+      {label:'Security Guards',data:D.map(r=>r.security),backgroundColor:'rgba(5,150,105,.7)',borderRadius:3,yAxisID:'y'},
+      {label:'Ratio',data:D.map(r=>r.ratio),borderColor:'#7c3aed',backgroundColor:'transparent',type:'line',borderWidth:2.5,tension:.35,...HOVER_POINT,yAxisID:'y2'},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:INTERACT,
+      plugins:{
+        legend:{position:'top',labels:{boxWidth:10}},
+        tooltip:{...TT_CFG,callbacks:{
+          title:ctx=>ctx[0]?D[ctx[0].dataIndex]?.date:'',
+          label:ctx=>`  ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed?.(ctx.dataset.yAxisID==='y2'?2:0)}`
+        }}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0,autoSkip:true}},
+        y:{grid:GRID_CFG,ticks:{callback:v=>fmt(v)},position:'left'},
+        y2:{position:'right',grid:{display:false},ticks:{callback:v=>v.toFixed(1)+'x'}}
+      }
+    }
+  });
+
+  mc('chart-hc',{type:'line',
+    data:{labels,datasets:[
+      {data:D.map(r=>r.sedan_hc+r.ev_hc+r.muv_hc+r.tt_hc),label:'Total Headcount',borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,.08)',fill:true,borderWidth:2.5,tension:.35,...HOVER_POINT},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:INTERACT,
+      plugins:{
+        legend:{display:false},
+        tooltip:{...TT_CFG,callbacks:{
+          title:ctx=>ctx[0]?D[ctx[0].dataIndex]?.date:'',
+          label:ctx=>`  Total HC: ${fmtK(ctx.parsed.y)}`
+        }}
+      },
+      scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0,autoSkip:true}},y:{grid:GRID_CFG,ticks:{callback:v=>fmtK(v)}}}
+    },
+    plugins:[crosshairPlugin]
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// FLEET TABLE
+// ════════════════════════════════════════════════════════
+function renderFleetTable() {
+  const D = FILTERED;
+  const fleet = [
+    {type:'Sedan',c:'#f59e0b',hc:D.reduce((s,r)=>s+r.sedan_hc,0),trips:D.reduce((s,r)=>s+r.sedan_trips,0),occ:D.reduce((s,r)=>s+(r.sedan_occ||0),0)/D.length},
+    {type:'EV Sedan',c:'#059669',hc:D.reduce((s,r)=>s+r.ev_hc,0),trips:D.reduce((s,r)=>s+r.ev_trips,0),occ:0},
+    {type:'MUV',c:'#0891b2',hc:D.reduce((s,r)=>s+r.muv_hc,0),trips:D.reduce((s,r)=>s+r.muv_trips,0),occ:D.reduce((s,r)=>s+(r.muv_occ||0),0)/D.length},
+    {type:'TT',c:'#dc2626',hc:D.reduce((s,r)=>s+r.tt_hc,0),trips:D.reduce((s,r)=>s+r.tt_trips,0),occ:D.reduce((s,r)=>s+(r.tt_occ||0),0)/D.length},
+  ];
+  const tot = fleet.reduce((s,f)=>s+f.trips,0);
+  const mx = Math.max(...fleet.map(f=>f.trips));
+  $('fleet-table').innerHTML = `<thead><tr>
+    <th>Vehicle</th><th>Total HC</th><th>Total Trips</th><th>Share</th><th>Utilization</th><th>Avg Daily</th><th>Avg Occupancy</th><th>Efficiency</th>
+  </tr></thead><tbody>${fleet.map(f=>`<tr>
+    <td><span class="chip" style="background:${f.c}18;color:${f.c};border:1px solid ${f.c}33">${f.type}</span></td>
+    <td style="font-family:'JetBrains Mono',monospace">${fmt(f.hc)}</td>
+    <td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--ink)">${fmt(f.trips)}</td>
+    <td style="font-family:'JetBrains Mono',monospace">${(f.trips/tot*100).toFixed(1)}%</td>
+    <td><div class="dt-bar"><div class="dt-track"><div class="dt-fill" style="width:${(f.trips/mx*100).toFixed(0)}%;background:${f.c}"></div></div><span style="font-size:10px;color:var(--muted);width:36px;font-family:'JetBrains Mono',monospace">${(f.trips/mx*100).toFixed(0)}%</span></div></td>
+    <td style="font-family:'JetBrains Mono',monospace;color:var(--blue)">${(f.trips/D.length).toFixed(1)}</td>
+    <td style="font-family:'JetBrains Mono',monospace;color:var(--muted)">${f.occ>0?f.occ.toFixed(2):'—'}</td>
+    <td><span class="chip" style="background:${f.trips/(f.hc||1)>0.4?'#d1fae5':'#fee2e2'};color:${f.trips/(f.hc||1)>0.4?'#059669':'#dc2626'}">${f.trips/(f.hc||1)>0.4?'Good':'Low'}</span></td>
+  </tr>`).join('')}</tbody>`;
+}
+
+// ════════════════════════════════════════════════════════
+// HEATMAP
+// ════════════════════════════════════════════════════════
+function renderHeatmap() {
+  const D = FILTERED;
+  const vals = D.map(r=>r.ota||0);
+  const mn = Math.min(...vals.filter(v=>v>0));
+  const mxV = Math.max(...vals);
+  function cell(v) {
+    if(!v||v<=0) return '#f0f4f8';
+    const p = (v-mn)/(mxV-mn||1);
+    if(p<0.25) return '#fca5a5';
+    if(p<0.5) return '#fbbf24';
+    if(p<0.75) return '#86efac';
+    if(p<0.9) return '#22d3ee';
+    return '#2563eb';
+  }
+  function textColor(v) {
+    const p = (v-mn)/(mxV-mn||1);
+    return p > 0.7 ? '#fff' : '#374151';
+  }
+  const el = $('heatmap');
+  if(!el) return;
+  el.style.gridTemplateColumns = `60px repeat(${D.length},1fr)`;
+  el.innerHTML = `<div class="hm-lbl">OTA%</div>` + vals.map((v,i)=>
+    `<div class="hm-cell" style="background:${cell(v)};color:${textColor(v)}" title="${D[i].date}: ${v?v.toFixed(1)+'%':'-'}">${v?v.toFixed(0):''}</div>`
+  ).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// INSIGHTS
+// ════════════════════════════════════════════════════════
+function renderInsights() {
+  const D = FILTERED;
+  const avgOTA = D.filter(r=>r.ota>0).reduce((s,r)=>s+r.ota,0)/(D.filter(r=>r.ota>0).length||1);
+  const avgOTD = D.filter(r=>r.otd>0).reduce((s,r)=>s+r.otd,0)/(D.filter(r=>r.otd>0).length||1);
+  const belowOTA = D.filter(r=>r.ota>0&&r.ota<95).length;
+  const ev = D.reduce((s,r)=>s+r.ev_trips,0);
+  const sedan = D.reduce((s,r)=>s+r.sedan_trips,0);
+  const ttOcc = D.filter(r=>r.tt_occ>0).reduce((s,r)=>s+r.tt_occ,0)/(D.filter(r=>r.tt_occ>0).length||1);
+  const driverDelay = D.reduce((s,r)=>s+r.ota_driver,0);
+  const totalDelays = D.reduce((s,r)=>s+r.ota_driver+r.ota_emp+r.ota_traffic,0);
+
+  const good = [], warn = [];
+
+  if(avgOTA>=95) good.push({icon:'🎯',title:'OTA Target Met',body:`Average On-Time Arrival is ${avgOTA.toFixed(1)}% — exceeding the 95% target by ${(avgOTA-95).toFixed(1)}pp. Excellent pickup performance.`,badge:`+${(avgOTA-95).toFixed(1)}%`});
+  else warn.push({icon:'⚠️',title:'OTA Below Target',body:`OTA at ${avgOTA.toFixed(1)}% is below the 95% target. ${belowOTA} of ${D.length} days missed target. Focus on driver punctuality.`,badge:`${avgOTA.toFixed(1)}%`,type:'r'});
+
+  if(avgOTD>=99) good.push({icon:'✅',title:'OTD Performance Strong',body:`On-Time Drop at ${avgOTD.toFixed(1)}% — above target by ${(avgOTD-99).toFixed(1)}pp. Drop operations are reliable.`,badge:`${avgOTD.toFixed(1)}%`});
+
+  const evPct = ev/(ev+sedan||1)*100;
+  if(evPct>15) good.push({icon:'⚡',title:'EV Fleet Growing',body:`EV sedans account for ${evPct.toFixed(1)}% of sedan+EV trips — a positive sustainability signal. Continue fleet electrification.`,badge:`${evPct.toFixed(1)}%`});
+  else warn.push({icon:'🔋',title:'EV Adoption Low',body:`EV trips at only ${evPct.toFixed(1)}% of sedan fleet. Consider increasing EV deployment to reduce carbon footprint.`,badge:`${evPct.toFixed(1)}%`,type:'a'});
+
+  if(driverDelay/totalDelays>0.5) warn.push({icon:'🚗',title:'Driver Delays Dominant',body:`${(driverDelay/totalDelays*100).toFixed(0)}% of all delays are driver-related. Consider driver training, better routing, and incentive programs.`,badge:`${(driverDelay/totalDelays*100).toFixed(0)}%`,type:'r'});
+
+  if(ttOcc<8) warn.push({icon:'🪑',title:'TT Underutilised',body:`Average TT occupancy is ${ttOcc.toFixed(2)} pax/vehicle against ideal 8+. Consider route consolidation to improve load factors.`,badge:`${ttOcc.toFixed(2)}x`,type:'a'});
+  else good.push({icon:'🚌',title:'TT Occupancy Good',body:`TT vehicles averaging ${ttOcc.toFixed(2)} pax/trip — meeting utilisation targets. Route planning is efficient.`,badge:`${ttOcc.toFixed(2)}x`});
+
+  const highTripDays = D.filter(r=>(r.sedan_trips+r.ev_trips+r.muv_trips+r.tt_trips) > 900).length;
+  if(highTripDays>0) good.push({icon:'📈',title:'Peak Capacity Days',body:`${highTripDays} days saw 900+ total trips, demonstrating the fleet can handle peak operational loads smoothly.`,badge:`${highTripDays} days`});
+
+  function ic(bg,bc) { return `--bg-ic:${bg};--bg-ic2:${bg};--bc-ic:${bc}`; }
+  const styleG = ic('#f0fdf4','#bbf7d0');
+  const styleR = ic('#fef2f2','#fecaca');
+  const styleA = ic('#fffbeb','#fde68a');
+  const styleB = ic('#eff6ff','#bfdbfe');
+
+  $('insights-good').innerHTML = good.map(i=>`<div class="insight-card" style="${styleG}">
+    <div class="insight-header">
+      <span class="insight-icon">${i.icon}</span>
+      <span class="insight-title">${i.title}</span>
+      <span class="insight-badge" style="background:#d1fae5;color:#065f46;margin-left:auto">${i.badge}</span>
+    </div>
+    <div class="insight-body">${i.body}</div>
+  </div>`).join('');
+
+  $('insights-warn').innerHTML = warn.map(i=>`<div class="insight-card" style="${i.type==='r'?styleR:styleA}">
+    <div class="insight-header">
+      <span class="insight-icon">${i.icon}</span>
+      <span class="insight-title">${i.title}</span>
+      <span class="insight-badge" style="background:${i.type==='r'?'#fee2e2':'#fef3c7'};color:${i.type==='r'?'#991b1b':'#92400e'};margin-left:auto">${i.badge}</span>
+    </div>
+    <div class="insight-body">${i.body}</div>
+  </div>`).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// ADVANCED ANALYTICS
+// ════════════════════════════════════════════════════════
+function renderAdvanced() {
+  const D = FILTERED;
+
+  // Scatter: HC vs Trips
+  mc('chart-scatter',{
+    type:'scatter',
+    data:{datasets:[
+      {label:'Daily HC vs Trips',
+       data:D.map(r=>({x:r.sedan_hc+r.ev_hc+r.muv_hc+r.tt_hc,y:r.sedan_trips+r.ev_trips+r.muv_trips+r.tt_trips,date:r.date})),
+       backgroundColor:'rgba(37,99,235,.45)',borderColor:'#2563eb',
+       pointRadius:5,pointHoverRadius:8,
+       pointHoverBackgroundColor:'#fff',pointHoverBorderColor:'#2563eb',pointHoverBorderWidth:2},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{...TT_CFG,callbacks:{
+          title:ctx=>ctx[0]?.raw?.date||'',
+          label:ctx=>`  HC: ${fmtK(ctx.parsed.x)} → Trips: ${fmtK(ctx.parsed.y)}`
+        }}
+      },
+      scales:{x:{grid:GRID_CFG,title:{display:true,text:'Headcount',font:{weight:'600'}}},y:{grid:GRID_CFG,title:{display:true,text:'Trips',font:{weight:'600'}}}}
+    }
+  });
+
+  // Day of week OTA
+  const dow = [0,1,2,3,4,5,6].map(d=>{
+    const rows = D.filter(r=>r.dateObj&&r.dateObj.getDay()===d);
+    return rows.length ? rows.reduce((s,r)=>s+(r.ota||0),0)/rows.length : null;
+  });
+  const dowLabels = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  mc('chart-dow',{type:'bar',
+    data:{labels:dowLabels,datasets:[{
+      label:'Avg OTA %',data:dow,
+      backgroundColor:dow.map(v=>v&&v>=95?'rgba(5,150,105,.75)':'rgba(220,38,38,.75)'),
+      borderRadius:6,borderWidth:0
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...TT_CFG,callbacks:{label:ctx=>ctx.parsed.y?`OTA: ${ctx.parsed.y.toFixed(1)}%`:'No data'}}},
+      scales:{x:{grid:{display:false}},y:{grid:GRID_CFG,min:85,max:101,ticks:{callback:v=>v+'%'}}}
+    }
+  });
+
+  // Weekly trip volumes
+  const weeks = {};
+  D.forEach(r=>{
+    if(!r.dateObj) return;
+    const wk = Math.floor((r.dateObj.getTime() - new Date(2026,0,1).getTime())/(7*86400000));
+    if(!weeks[wk]) weeks[wk]={trips:0,count:0,label:`W${wk+1}`};
+    weeks[wk].trips += r.sedan_trips+r.ev_trips+r.muv_trips+r.tt_trips;
+    weeks[wk].count++;
+  });
+  const wkArr = Object.values(weeks).sort((a,b)=>a.label.localeCompare(b.label));
+  mc('chart-weekly',{type:'line',
+    data:{labels:wkArr.map(w=>w.label),datasets:[{
+      label:'Weekly Trips',data:wkArr.map(w=>w.trips),
+      borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,.1)',fill:true,borderWidth:2.5,tension:.4,
+      pointRadius:5,pointBackgroundColor:'#fff',pointBorderColor:'#7c3aed',pointBorderWidth:2,
+      pointHoverRadius:8,pointHoverBackgroundColor:'#fff',pointHoverBorderColor:'#7c3aed',pointHoverBorderWidth:2.5
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{display:false},
+        tooltip:{...TT_CFG,callbacks:{
+          title:ctx=>ctx[0]?.label||'',
+          label:ctx=>`  Weekly Trips: ${fmtK(ctx.parsed.y)}`
+        }}
+      },
+      scales:{x:{grid:{display:false}},y:{grid:GRID_CFG,ticks:{callback:v=>fmtK(v)}}}
+    }
+  });
+
+  // Delay% scatter
+  mc('chart-delay-scatter',{type:'scatter',
+    data:{datasets:[{
+      label:'Delay % vs Trips',
+      data:D.map((r,i)=>({x:r.sedan_trips+r.ev_trips+r.muv_trips+r.tt_trips,y:(r.sedan_trips+r.ev_trips+r.muv_trips+r.tt_trips)>0?(r.ota_driver+r.ota_emp+r.ota_traffic)/(r.sedan_trips+r.ev_trips+r.muv_trips+r.tt_trips)*100:0,date:r.date})),
+      backgroundColor:'rgba(220,38,38,.4)',borderColor:'#dc2626',pointRadius:5,pointHoverRadius:8,
+      pointHoverBackgroundColor:'#fff',pointHoverBorderColor:'#dc2626',pointHoverBorderWidth:2
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{...TT_CFG,callbacks:{
+          title:ctx=>ctx[0]?.raw?.date||'',
+          label:ctx=>`  Trips: ${fmt(ctx.parsed.x)} · Delay: ${ctx.parsed.y.toFixed(1)}%`
+        }}
+      },
+      scales:{x:{grid:GRID_CFG,title:{display:true,text:'Total Trips',font:{weight:'600'}}},y:{grid:GRID_CFG,title:{display:true,text:'Delay %',font:{weight:'600'}},ticks:{callback:v=>v+'%'}}}
+    }
+  });
+
+  // Ratio trend
+  const labels = D.map(r=>r.date.slice(0,5));
+  mc('chart-ratio',{type:'line',
+    data:{labels,datasets:[
+      {data:D.map(r=>r.ratio),label:'Escort Ratio',borderColor:'#d97706',backgroundColor:'rgba(217,119,6,.1)',fill:true,borderWidth:2.5,tension:.35,...HOVER_POINT},
+      {data:D.map(()=>2),label:'Benchmark',borderColor:'rgba(5,150,105,.5)',borderDash:[4,4],borderWidth:1.5,pointRadius:0,pointHoverRadius:0,fill:false}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:INTERACT,
+      plugins:{
+        legend:{position:'top',labels:{boxWidth:10}},
+        tooltip:{...TT_CFG,callbacks:{
+          title:ctx=>ctx[0]?D[ctx[0].dataIndex]?.date:'',
+          label:ctx=>`  ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed(2)}`
+        }}
+      },
+      scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0,autoSkip:true}},y:{grid:GRID_CFG,ticks:{callback:v=>v.toFixed(1)+'x'}}}
+    },
+    plugins:[crosshairPlugin]
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════
+function spark(id, data, color) {
+  const mn = Math.min(...data), mx = Math.max(...data);
+  mc(id,{type:'line',
+    data:{labels:data.map((_,i)=>i),datasets:[{data,borderColor:color,backgroundColor:color+'22',borderWidth:2,fill:true,tension:.4,pointRadius:0}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{enabled:false}},
+      scales:{x:{display:false},y:{display:false,min:mn*0.97,max:mx*1.03}}
+    }
+  });
+}
+
+function getMonths() {
+  const months = {};
+  FILTERED.forEach(r=>{
+    const m = r.month || 'unk';
+    if(!months[m]) months[m]={trips:0,ota_sum:0,otd_sum:0,ota_n:0,otd_n:0,ota_driver:0,ota_emp:0,ota_traffic:0,otd_driver:0,otd_emp:0,otd_traffic:0};
+    const mo = months[m];
+    mo.trips += r.sedan_trips+r.ev_trips+r.muv_trips+r.tt_trips;
+    if(r.ota>0){mo.ota_sum+=r.ota;mo.ota_n++;}
+    if(r.otd>0){mo.otd_sum+=r.otd;mo.otd_n++;}
+    mo.ota_driver+=r.ota_driver;mo.ota_emp+=r.ota_emp;mo.ota_traffic+=r.ota_traffic;
+    mo.otd_driver+=r.otd_driver;mo.otd_emp+=r.otd_emp;mo.otd_traffic+=r.otd_traffic;
+  });
+  const order = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  return Object.entries(months).sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
+}
+
+function showToast(msg, type='success') {
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'show '+type;
+  setTimeout(()=>el.className='',4000);
+}
+
+// ════════════════════════════════════════════════════════
+// DATE FILTER EVENTS
+// ════════════════════════════════════════════════════════
+$('date-from').addEventListener('change', applyFilters);
+$('date-to').addEventListener('change', applyFilters);
+
+// ════════════════════════════════════════════════════════
+// FALLBACK DATA (embedded - same as real sheet structure)
+// ════════════════════════════════════════════════════════
+const FALLBACK_DATA = [
+  {date:'1-Jan',dateObj:new Date(2026,0,1),month:'jan',ota_driver:2,ota_early:205,ota_emp:1,ota_traffic:0,ota_total:208,ota:98.56,otd_driver:13,otd_early:267,otd_emp:1,otd_traffic:0,otd_total:281,otd:95.02,escort_trips:145,security:102,ratio:1.42,sedan_hc:987,sedan_trips:376,ev_hc:126,ev_trips:46,muv_hc:287,muv_trips:77,tt_hc:142,tt_trips:16,sedan_occ:2.64,muv_occ:3.73,tt_occ:8.88},
+  {date:'2-Jan',dateObj:new Date(2026,0,2),month:'jan',ota_driver:4,ota_early:415,ota_emp:1,ota_traffic:1,ota_total:421,ota:98.57,otd_driver:3,otd_early:291,otd_emp:1,otd_traffic:0,otd_total:295,otd:98.64,escort_trips:154,security:100,ratio:1.54,sedan_hc:1516,sedan_trips:526,ev_hc:199,ev_trips:62,muv_hc:423,muv_trips:93,tt_hc:398,tt_trips:42,sedan_occ:2.92,muv_occ:4.55,tt_occ:9.48},
+  {date:'3-Jan',dateObj:new Date(2026,0,3),month:'jan',ota_driver:5,ota_early:234,ota_emp:1,ota_traffic:0,ota_total:240,ota:97.5,otd_driver:4,otd_early:423,otd_emp:0,otd_traffic:0,otd_total:427,otd:99.06,escort_trips:211,security:112,ratio:1.88,sedan_hc:1406,sedan_trips:475,ev_hc:163,ev_trips:48,muv_hc:572,muv_trips:129,tt_hc:187,tt_trips:21,sedan_occ:3.0,muv_occ:4.43,tt_occ:8.9},
+  {date:'4-Jan',dateObj:new Date(2026,0,4),month:'jan',ota_driver:3,ota_early:197,ota_emp:0,ota_traffic:0,ota_total:200,ota:98.5,otd_driver:3,otd_early:237,otd_emp:1,otd_traffic:0,otd_total:241,otd:98.34,escort_trips:129,security:83,ratio:1.55,sedan_hc:861,sedan_trips:344,ev_hc:91,ev_trips:31,muv_hc:240,muv_trips:65,tt_hc:26,tt_trips:3,sedan_occ:2.54,muv_occ:3.69,tt_occ:8.67},
+  {date:'5-Jan',dateObj:new Date(2026,0,5),month:'jan',ota_driver:77,ota_early:296,ota_emp:37,ota_traffic:24,ota_total:434,ota:68.2,otd_driver:5,otd_early:311,otd_emp:2,otd_traffic:0,otd_total:318,otd:97.8,escort_trips:184,security:94,ratio:1.96,sedan_hc:1513,sedan_trips:508,ev_hc:231,ev_trips:67,muv_hc:586,muv_trips:133,tt_hc:500,tt_trips:53,sedan_occ:3.03,muv_occ:4.41,tt_occ:9.43},
+  {date:'6-Jan',dateObj:new Date(2026,0,6),month:'jan',ota_driver:18,ota_early:404,ota_emp:7,ota_traffic:8,ota_total:437,ota:92.45,otd_driver:8,otd_early:534,otd_emp:0,otd_traffic:0,otd_total:542,otd:98.52,escort_trips:280,security:117,ratio:2.39,sedan_hc:1998,sedan_trips:646,ev_hc:284,ev_trips:84,muv_hc:813,muv_trips:181,tt_hc:688,tt_trips:75,sedan_occ:3.13,muv_occ:4.49,tt_occ:9.17},
+  {date:'7-Jan',dateObj:new Date(2026,0,7),month:'jan',ota_driver:30,ota_early:407,ota_emp:5,ota_traffic:6,ota_total:448,ota:90.85,otd_driver:2,otd_early:530,otd_emp:0,otd_traffic:0,otd_total:532,otd:99.62,escort_trips:267,security:122,ratio:2.19,sedan_hc:2026,sedan_trips:661,ev_hc:274,ev_trips:79,muv_hc:760,muv_trips:171,tt_hc:660,tt_trips:73,sedan_occ:3.11,muv_occ:4.44,tt_occ:9.04},
+  {date:'8-Jan',dateObj:new Date(2026,0,8),month:'jan',ota_driver:29,ota_early:403,ota_emp:4,ota_traffic:8,ota_total:444,ota:90.77,otd_driver:6,otd_early:537,otd_emp:1,otd_traffic:0,otd_total:544,otd:98.71,escort_trips:285,security:124,ratio:2.3,sedan_hc:2014,sedan_trips:671,ev_hc:276,ev_trips:81,muv_hc:742,muv_trips:166,tt_hc:703,tt_trips:79,sedan_occ:3.05,muv_occ:4.47,tt_occ:8.9},
+  {date:'9-Jan',dateObj:new Date(2026,0,9),month:'jan',ota_driver:14,ota_early:432,ota_emp:1,ota_traffic:7,ota_total:454,ota:95.15,otd_driver:4,otd_early:514,otd_emp:1,otd_traffic:0,otd_total:519,otd:99.04,escort_trips:262,security:122,ratio:2.15,sedan_hc:2001,sedan_trips:660,ev_hc:270,ev_trips:83,muv_hc:729,muv_trips:165,tt_hc:634,tt_trips:69,sedan_occ:3.06,muv_occ:4.42,tt_occ:9.19},
+  {date:'10-Jan',dateObj:new Date(2026,0,10),month:'jan',ota_driver:14,ota_early:240,ota_emp:5,ota_traffic:16,ota_total:275,ota:87.27,otd_driver:2,otd_early:468,otd_emp:0,otd_traffic:0,otd_total:470,otd:99.57,escort_trips:241,security:115,ratio:2.1,sedan_hc:1617,sedan_trips:552,ev_hc:171,ev_trips:53,muv_hc:584,muv_trips:132,tt_hc:176,tt_trips:20,sedan_occ:2.96,muv_occ:4.42,tt_occ:8.8},
+  {date:'11-Jan',dateObj:new Date(2026,0,11),month:'jan',ota_driver:5,ota_early:213,ota_emp:1,ota_traffic:2,ota_total:221,ota:96.38,otd_driver:8,otd_early:246,otd_emp:0,otd_traffic:0,otd_total:254,otd:96.85,escort_trips:152,security:91,ratio:1.67,sedan_hc:1047,sedan_trips:387,ev_hc:106,ev_trips:34,muv_hc:249,muv_trips:67,tt_hc:9,tt_trips:1,sedan_occ:2.74,muv_occ:3.72,tt_occ:9.0},
+  {date:'12-Jan',dateObj:new Date(2026,0,12),month:'jan',ota_driver:28,ota_early:411,ota_emp:5,ota_traffic:9,ota_total:453,ota:90.73,otd_driver:8,otd_early:297,otd_emp:4,otd_traffic:0,otd_total:309,otd:96.12,escort_trips:171,security:88,ratio:1.94,sedan_hc:1601,sedan_trips:538,ev_hc:238,ev_trips:68,muv_hc:494,muv_trips:112,tt_hc:425,tt_trips:47,sedan_occ:3.03,muv_occ:4.41,tt_occ:9.04},
+  {date:'13-Jan',dateObj:new Date(2026,0,13),month:'jan',ota_driver:27,ota_early:420,ota_emp:3,ota_traffic:6,ota_total:456,ota:92.11,otd_driver:7,otd_early:534,otd_emp:0,otd_traffic:0,otd_total:541,otd:98.71,escort_trips:288,security:119,ratio:2.42,sedan_hc:2051,sedan_trips:678,ev_hc:246,ev_trips:74,muv_hc:764,muv_trips:167,tt_hc:721,tt_trips:79,sedan_occ:3.05,muv_occ:4.57,tt_occ:9.13},
+  {date:'14-Jan',dateObj:new Date(2026,0,14),month:'jan',ota_driver:5,ota_early:416,ota_emp:6,ota_traffic:3,ota_total:430,ota:96.74,otd_driver:3,otd_early:495,otd_emp:1,otd_traffic:0,otd_total:499,otd:99.2,escort_trips:253,security:123,ratio:2.06,sedan_hc:1924,sedan_trips:639,ev_hc:263,ev_trips:77,muv_hc:631,muv_trips:139,tt_hc:670,tt_trips:77,sedan_occ:3.05,muv_occ:4.54,tt_occ:8.7},
+  {date:'15-Jan',dateObj:new Date(2026,0,15),month:'jan',ota_driver:1,ota_early:415,ota_emp:1,ota_traffic:2,ota_total:419,ota:99.05,otd_driver:2,otd_early:495,otd_emp:3,otd_traffic:0,otd_total:500,otd:99.0,escort_trips:251,security:119,ratio:2.11,sedan_hc:1856,sedan_trips:644,ev_hc:248,ev_trips:75,muv_hc:591,muv_trips:134,tt_hc:629,tt_trips:73,sedan_occ:2.93,muv_occ:4.41,tt_occ:8.62},
+  {date:'16-Jan',dateObj:new Date(2026,0,16),month:'jan',ota_driver:7,ota_early:407,ota_emp:1,ota_traffic:2,ota_total:417,ota:97.6,otd_driver:1,otd_early:475,otd_emp:2,otd_traffic:0,otd_total:478,otd:99.37,escort_trips:254,security:120,ratio:2.12,sedan_hc:1897,sedan_trips:640,ev_hc:229,ev_trips:65,muv_hc:578,muv_trips:128,tt_hc:619,tt_trips:69,sedan_occ:3.02,muv_occ:4.52,tt_occ:8.97},
+  {date:'17-Jan',dateObj:new Date(2026,0,17),month:'jan',ota_driver:7,ota_early:215,ota_emp:5,ota_traffic:5,ota_total:232,ota:92.67,otd_driver:6,otd_early:424,otd_emp:0,otd_traffic:0,otd_total:430,otd:98.6,escort_trips:211,security:114,ratio:1.85,sedan_hc:1457,sedan_trips:490,ev_hc:169,ev_trips:50,muv_hc:458,muv_trips:102,tt_hc:265,tt_trips:29,sedan_occ:3.01,muv_occ:4.49,tt_occ:9.14},
+  {date:'18-Jan',dateObj:new Date(2026,0,18),month:'jan',ota_driver:1,ota_early:195,ota_emp:0,ota_traffic:0,ota_total:196,ota:99.49,otd_driver:2,otd_early:236,otd_emp:1,otd_traffic:0,otd_total:239,otd:98.74,escort_trips:131,security:81,ratio:1.62,sedan_hc:882,sedan_trips:344,ev_hc:91,ev_trips:27,muv_hc:234,muv_trips:62,tt_hc:46,tt_trips:6,sedan_occ:2.62,muv_occ:3.77,tt_occ:7.67},
+  {date:'19-Jan',dateObj:new Date(2026,0,19),month:'jan',ota_driver:28,ota_early:390,ota_emp:4,ota_traffic:6,ota_total:428,ota:91.12,otd_driver:3,otd_early:334,otd_emp:1,otd_traffic:0,otd_total:338,otd:98.82,escort_trips:173,security:92,ratio:1.88,sedan_hc:1579,sedan_trips:548,ev_hc:206,ev_trips:62,muv_hc:483,muv_trips:116,tt_hc:442,tt_trips:49,sedan_occ:2.93,muv_occ:4.16,tt_occ:9.02},
+  {date:'20-Jan',dateObj:new Date(2026,0,20),month:'jan',ota_driver:46,ota_early:389,ota_emp:10,ota_traffic:10,ota_total:455,ota:85.49,otd_driver:8,otd_early:481,otd_emp:1,otd_traffic:0,otd_total:490,otd:98.16,escort_trips:251,security:120,ratio:2.09,sedan_hc:1984,sedan_trips:660,ev_hc:224,ev_trips:67,muv_hc:670,muv_trips:149,tt_hc:689,tt_trips:78,sedan_occ:3.04,muv_occ:4.5,tt_occ:8.83},
+  {date:'21-Jan',dateObj:new Date(2026,0,21),month:'jan',ota_driver:68,ota_early:354,ota_emp:17,ota_traffic:20,ota_total:459,ota:77.12,otd_driver:9,otd_early:510,otd_emp:4,otd_traffic:0,otd_total:523,otd:97.51,escort_trips:260,security:122,ratio:2.13,sedan_hc:2072,sedan_trips:682,ev_hc:231,ev_trips:70,muv_hc:708,muv_trips:158,tt_hc:692,tt_trips:80,sedan_occ:3.06,muv_occ:4.48,tt_occ:8.65},
+  {date:'22-Jan',dateObj:new Date(2026,0,22),month:'jan',ota_driver:10,ota_early:426,ota_emp:10,ota_traffic:5,ota_total:451,ota:94.46,otd_driver:5,otd_early:524,otd_emp:0,otd_traffic:0,otd_total:529,otd:99.05,escort_trips:252,security:121,ratio:2.08,sedan_hc:2010,sedan_trips:665,ev_hc:202,ev_trips:65,muv_hc:801,muv_trips:182,tt_hc:714,tt_trips:83,sedan_occ:3.03,muv_occ:4.4,tt_occ:8.6},
+  {date:'23-Jan',dateObj:new Date(2026,0,23),month:'jan',ota_driver:11,ota_early:423,ota_emp:3,ota_traffic:6,ota_total:443,ota:95.49,otd_driver:7,otd_early:516,otd_emp:1,otd_traffic:0,otd_total:524,otd:98.47,escort_trips:261,security:124,ratio:2.1,sedan_hc:2003,sedan_trips:668,ev_hc:210,ev_trips:63,muv_hc:757,muv_trips:169,tt_hc:650,tt_trips:74,sedan_occ:3.03,muv_occ:4.48,tt_occ:8.78},
+  {date:'24-Jan',dateObj:new Date(2026,0,24),month:'jan',ota_driver:17,ota_early:228,ota_emp:3,ota_traffic:5,ota_total:253,ota:90.12,otd_driver:24,otd_early:410,otd_emp:3,otd_traffic:0,otd_total:437,otd:93.82,escort_trips:227,security:120,ratio:1.89,sedan_hc:1454,sedan_trips:506,ev_hc:148,ev_trips:46,muv_hc:535,muv_trips:122,tt_hc:222,tt_trips:24,sedan_occ:2.9,muv_occ:4.39,tt_occ:9.25},
+  {date:'25-Jan',dateObj:new Date(2026,0,25),month:'jan',ota_driver:3,ota_early:209,ota_emp:0,ota_traffic:0,ota_total:212,ota:98.58,otd_driver:11,otd_early:225,otd_emp:0,otd_traffic:0,otd_total:236,otd:95.34,escort_trips:132,security:91,ratio:1.45,sedan_hc:915,sedan_trips:345,ev_hc:91,ev_trips:33,muv_hc:264,muv_trips:76,tt_hc:18,tt_trips:2,sedan_occ:2.66,muv_occ:3.47,tt_occ:9.0},
+  {date:'26-Jan',dateObj:new Date(2026,0,26),month:'jan',ota_driver:11,ota_early:383,ota_emp:6,ota_traffic:0,ota_total:400,ota:95.75,otd_driver:2,otd_early:281,otd_emp:1,otd_traffic:0,otd_total:284,otd:98.94,escort_trips:130,security:83,ratio:1.57,sedan_hc:1476,sedan_trips:510,ev_hc:176,ev_trips:53,muv_hc:454,muv_trips:103,tt_hc:296,tt_trips:32,sedan_occ:2.93,muv_occ:4.41,tt_occ:9.25},
+  {date:'27-Jan',dateObj:new Date(2026,0,27),month:'jan',ota_driver:24,ota_early:427,ota_emp:1,ota_traffic:1,ota_total:453,ota:94.26,otd_driver:9,otd_early:502,otd_emp:4,otd_traffic:0,otd_total:515,otd:97.48,escort_trips:270,security:124,ratio:2.18,sedan_hc:2098,sedan_trips:687,ev_hc:229,ev_trips:72,muv_hc:742,muv_trips:164,tt_hc:523,tt_trips:60,sedan_occ:3.07,muv_occ:4.52,tt_occ:8.72},
+  {date:'28-Jan',dateObj:new Date(2026,0,28),month:'jan',ota_driver:49,ota_early:406,ota_emp:9,ota_traffic:8,ota_total:472,ota:86.02,otd_driver:8,otd_early:531,otd_emp:0,otd_traffic:0,otd_total:539,otd:98.52,escort_trips:281,security:123,ratio:2.28,sedan_hc:2051,sedan_trips:675,ev_hc:248,ev_trips:73,muv_hc:808,muv_trips:186,tt_hc:720,tt_trips:82,sedan_occ:3.07,muv_occ:4.34,tt_occ:8.78},
+  {date:'29-Jan',dateObj:new Date(2026,0,29),month:'jan',ota_driver:27,ota_early:436,ota_emp:10,ota_traffic:7,ota_total:480,ota:90.83,otd_driver:4,otd_early:545,otd_emp:0,otd_traffic:0,otd_total:549,otd:99.27,escort_trips:288,security:127,ratio:2.27,sedan_hc:2095,sedan_trips:699,ev_hc:238,ev_trips:70,muv_hc:814,muv_trips:182,tt_hc:695,tt_trips:79,sedan_occ:3.03,muv_occ:4.47,tt_occ:8.8},
+  {date:'30-Jan',dateObj:new Date(2026,0,30),month:'jan',ota_driver:11,ota_early:440,ota_emp:3,ota_traffic:7,ota_total:461,ota:95.44,otd_driver:9,otd_early:548,otd_emp:0,otd_traffic:0,otd_total:557,otd:98.38,escort_trips:288,security:123,ratio:2.34,sedan_hc:2141,sedan_trips:706,ev_hc:225,ev_trips:69,muv_hc:767,muv_trips:166,tt_hc:739,tt_trips:84,sedan_occ:3.05,muv_occ:4.62,tt_occ:8.8},
+  {date:'31-Jan',dateObj:new Date(2026,0,31),month:'jan',ota_driver:13,ota_early:236,ota_emp:5,ota_traffic:6,ota_total:260,ota:90.77,otd_driver:1,otd_early:470,otd_emp:1,otd_traffic:0,otd_total:472,otd:99.58,escort_trips:262,security:120,ratio:2.18,sedan_hc:1554,sedan_trips:537,ev_hc:142,ev_trips:45,muv_hc:583,muv_trips:131,tt_hc:218,tt_trips:25,sedan_occ:2.91,muv_occ:4.45,tt_occ:8.72},
+  {date:'1-Feb',dateObj:new Date(2026,1,1),month:'feb',ota_driver:14,ota_early:198,ota_emp:0,ota_traffic:0,ota_total:212,ota:93.4,otd_driver:3,otd_early:260,otd_emp:0,otd_traffic:0,otd_total:263,otd:98.86,escort_trips:169,security:101,ratio:1.67,sedan_hc:904,sedan_trips:354,ev_hc:96,ev_trips:35,muv_hc:343,muv_trips:94,tt_hc:41,tt_trips:5,sedan_occ:2.57,muv_occ:3.65,tt_occ:8.2},
+  {date:'2-Feb',dateObj:new Date(2026,1,2),month:'feb',ota_driver:36,ota_early:399,ota_emp:3,ota_traffic:6,ota_total:444,ota:89.86,otd_driver:7,otd_early:317,otd_emp:5,otd_traffic:0,otd_total:329,otd:96.35,escort_trips:187,security:94,ratio:1.99,sedan_hc:1637,sedan_trips:542,ev_hc:169,ev_trips:48,muv_hc:619,muv_trips:145,tt_hc:459,tt_trips:50,sedan_occ:3.06,muv_occ:4.27,tt_occ:9.18},
+  {date:'3-Feb',dateObj:new Date(2026,1,3),month:'feb',ota_driver:28,ota_early:399,ota_emp:2,ota_traffic:10,ota_total:439,ota:90.89,otd_driver:11,otd_early:543,otd_emp:0,otd_traffic:0,otd_total:554,otd:98.01,escort_trips:290,security:118,ratio:2.46,sedan_hc:1956,sedan_trips:655,ev_hc:219,ev_trips:65,muv_hc:854,muv_trips:196,tt_hc:719,tt_trips:81,sedan_occ:3.02,muv_occ:4.36,tt_occ:8.88},
+  {date:'4-Feb',dateObj:new Date(2026,1,4),month:'feb',ota_driver:35,ota_early:418,ota_emp:4,ota_traffic:4,ota_total:461,ota:90.67,otd_driver:7,otd_early:537,otd_emp:1,otd_traffic:0,otd_total:545,otd:98.53,escort_trips:298,security:116,ratio:2.57,sedan_hc:2051,sedan_trips:689,ev_hc:185,ev_trips:55,muv_hc:802,muv_trips:191,tt_hc:682,tt_trips:80,sedan_occ:3.01,muv_occ:4.2,tt_occ:8.53},
+  {date:'5-Feb',dateObj:new Date(2026,1,5),month:'feb',ota_driver:22,ota_early:432,ota_emp:4,ota_traffic:8,ota_total:466,ota:92.7,otd_driver:12,otd_early:555,otd_emp:1,otd_traffic:0,otd_total:568,otd:97.71,escort_trips:318,security:121,ratio:2.63,sedan_hc:2136,sedan_trips:722,ev_hc:209,ev_trips:63,muv_hc:774,muv_trips:173,tt_hc:720,tt_trips:81,sedan_occ:2.99,muv_occ:4.47,tt_occ:8.89},
+  {date:'6-Feb',dateObj:new Date(2026,1,6),month:'feb',ota_driver:24,ota_early:418,ota_emp:2,ota_traffic:3,ota_total:447,ota:93.51,otd_driver:7,otd_early:563,otd_emp:3,otd_traffic:0,otd_total:573,otd:98.25,escort_trips:309,security:120,ratio:2.58,sedan_hc:2066,sedan_trips:706,ev_hc:199,ev_trips:58,muv_hc:796,muv_trips:186,tt_hc:653,tt_trips:77,sedan_occ:2.96,muv_occ:4.28,tt_occ:8.48},
+  {date:'7-Feb',dateObj:new Date(2026,1,7),month:'feb',ota_driver:14,ota_early:226,ota_emp:2,ota_traffic:4,ota_total:246,ota:91.87,otd_driver:6,otd_early:468,otd_emp:1,otd_traffic:0,otd_total:475,otd:98.53,escort_trips:247,security:119,ratio:2.08,sedan_hc:1509,sedan_trips:550,ev_hc:45,ev_trips:13,muv_hc:509,muv_trips:124,tt_hc:325,tt_trips:38,sedan_occ:2.76,muv_occ:4.1,tt_occ:8.55},
+  {date:'8-Feb',dateObj:new Date(2026,1,8),month:'feb',ota_driver:4,ota_early:184,ota_emp:4,ota_traffic:0,ota_total:192,ota:95.83,otd_driver:1,otd_early:244,otd_emp:1,otd_traffic:0,otd_total:246,otd:99.19,escort_trips:135,security:93,ratio:1.45,sedan_hc:930,sedan_trips:370,ev_hc:9,ev_trips:3,muv_hc:259,muv_trips:74,tt_hc:50,tt_trips:5,sedan_occ:2.52,muv_occ:3.5,tt_occ:10.0},
+  {date:'9-Feb',dateObj:new Date(2026,1,9),month:'feb',ota_driver:19,ota_early:444,ota_emp:2,ota_traffic:2,ota_total:467,ota:95.07,otd_driver:1,otd_early:320,otd_emp:1,otd_traffic:0,otd_total:322,otd:99.38,escort_trips:192,security:104,ratio:1.85,sedan_hc:1760,sedan_trips:585,ev_hc:137,ev_trips:40,muv_hc:575,muv_trips:130,tt_hc:450,tt_trips:49,sedan_occ:3.04,muv_occ:4.42,tt_occ:9.18},
+  {date:'10-Feb',dateObj:new Date(2026,1,10),month:'feb',ota_driver:37,ota_early:429,ota_emp:7,ota_traffic:5,ota_total:478,ota:89.75,otd_driver:13,otd_early:483,otd_emp:5,otd_traffic:0,otd_total:501,otd:96.41,escort_trips:254,security:122,ratio:2.08,sedan_hc:2093,sedan_trips:707,ev_hc:203,ev_trips:63,muv_hc:644,muv_trips:152,tt_hc:690,tt_trips:79,sedan_occ:2.98,muv_occ:4.24,tt_occ:8.73},
+  {date:'11-Feb',dateObj:new Date(2026,1,11),month:'feb',ota_driver:20,ota_early:452,ota_emp:8,ota_traffic:8,ota_total:488,ota:92.62,otd_driver:13,otd_early:569,otd_emp:2,otd_traffic:0,otd_total:584,otd:97.43,escort_trips:310,security:123,ratio:2.52,sedan_hc:2200,sedan_trips:745,ev_hc:202,ev_trips:61,muv_hc:766,muv_trips:178,tt_hc:744,tt_trips:91,sedan_occ:2.98,muv_occ:4.3,tt_occ:8.18},
+  {date:'12-Feb',dateObj:new Date(2026,1,12),month:'feb',ota_driver:21,ota_early:447,ota_emp:3,ota_traffic:4,ota_total:475,ota:94.11,otd_driver:18,otd_early:564,otd_emp:2,otd_traffic:0,otd_total:584,otd:96.58,escort_trips:299,security:120,ratio:2.49,sedan_hc:2150,sedan_trips:730,ev_hc:193,ev_trips:60,muv_hc:841,muv_trips:189,tt_hc:744,tt_trips:89,sedan_occ:2.97,muv_occ:4.45,tt_occ:8.36},
+  {date:'13-Feb',dateObj:new Date(2026,1,13),month:'feb',ota_driver:11,ota_early:451,ota_emp:3,ota_traffic:2,ota_total:467,ota:96.57,otd_driver:19,otd_early:554,otd_emp:4,otd_traffic:0,otd_total:577,otd:96.01,escort_trips:291,security:124,ratio:2.35,sedan_hc:2106,sedan_trips:737,ev_hc:148,ev_trips:46,muv_hc:760,muv_trips:178,tt_hc:738,tt_trips:88,sedan_occ:2.88,muv_occ:4.27,tt_occ:8.39},
+  {date:'14-Feb',dateObj:new Date(2026,1,14),month:'feb',ota_driver:18,ota_early:216,ota_emp:7,ota_traffic:9,ota_total:250,ota:86.4,otd_driver:5,otd_early:455,otd_emp:2,otd_traffic:0,otd_total:462,otd:98.48,escort_trips:224,security:116,ratio:1.93,sedan_hc:1639,sedan_trips:570,ev_hc:99,ev_trips:31,muv_hc:398,muv_trips:93,tt_hc:245,tt_trips:29,sedan_occ:2.89,muv_occ:4.28,tt_occ:8.45},
+  {date:'15-Feb',dateObj:new Date(2026,1,15),month:'feb',ota_driver:6,ota_early:180,ota_emp:3,ota_traffic:0,ota_total:189,ota:95.24,otd_driver:2,otd_early:233,otd_emp:0,otd_traffic:0,otd_total:235,otd:99.15,escort_trips:121,security:83,ratio:1.46,sedan_hc:939,sedan_trips:367,ev_hc:64,ev_trips:18,muv_hc:162,muv_trips:48,tt_hc:14,tt_trips:2,sedan_occ:2.61,muv_occ:3.38,tt_occ:7.0},
+  {date:'16-Feb',dateObj:new Date(2026,1,16),month:'feb',ota_driver:24,ota_early:389,ota_emp:3,ota_traffic:7,ota_total:423,ota:91.96,otd_driver:2,otd_early:324,otd_emp:1,otd_traffic:0,otd_total:327,otd:99.08,escort_trips:168,security:92,ratio:1.83,sedan_hc:1699,sedan_trips:588,ev_hc:51,ev_trips:15,muv_hc:464,muv_trips:103,tt_hc:483,tt_trips:56,sedan_occ:2.9,muv_occ:4.5,tt_occ:8.62},
+  {date:'17-Feb',dateObj:new Date(2026,1,17),month:'feb',ota_driver:26,ota_early:434,ota_emp:3,ota_traffic:1,ota_total:464,ota:93.53,otd_driver:3,otd_early:513,otd_emp:1,otd_traffic:0,otd_total:517,otd:99.23,escort_trips:260,security:118,ratio:2.2,sedan_hc:2103,sedan_trips:691,ev_hc:160,ev_trips:48,muv_hc:705,muv_trips:158,tt_hc:770,tt_trips:91,sedan_occ:3.06,muv_occ:4.46,tt_occ:8.46},
+  {date:'18-Feb',dateObj:new Date(2026,1,18),month:'feb',ota_driver:24,ota_early:457,ota_emp:2,ota_traffic:6,ota_total:489,ota:93.46,otd_driver:4,otd_early:583,otd_emp:1,otd_traffic:0,otd_total:588,otd:99.15,escort_trips:308,security:122,ratio:2.52,sedan_hc:2250,sedan_trips:747,ev_hc:172,ev_trips:55,muv_hc:787,muv_trips:189,tt_hc:797,tt_trips:91,sedan_occ:3.02,muv_occ:4.16,tt_occ:8.76},
+  {date:'19-Feb',dateObj:new Date(2026,1,19),month:'feb',ota_driver:12,ota_early:449,ota_emp:12,ota_traffic:2,ota_total:475,ota:94.53,otd_driver:6,otd_early:568,otd_emp:0,otd_traffic:0,otd_total:574,otd:98.95,escort_trips:282,security:123,ratio:2.29,sedan_hc:2103,sedan_trips:738,ev_hc:183,ev_trips:58,muv_hc:732,muv_trips:172,tt_hc:745,tt_trips:90,sedan_occ:2.87,muv_occ:4.26,tt_occ:8.28},
+  {date:'20-Feb',dateObj:new Date(2026,1,20),month:'feb',ota_driver:13,ota_early:436,ota_emp:3,ota_traffic:6,ota_total:458,ota:95.2,otd_driver:6,otd_early:577,otd_emp:0,otd_traffic:0,otd_total:583,otd:98.97,escort_trips:292,security:123,ratio:2.37,sedan_hc:2159,sedan_trips:738,ev_hc:201,ev_trips:60,muv_hc:725,muv_trips:167,tt_hc:733,tt_trips:87,sedan_occ:2.96,muv_occ:4.34,tt_occ:8.43},
+  {date:'21-Feb',dateObj:new Date(2026,1,21),month:'feb',ota_driver:14,ota_early:208,ota_emp:2,ota_traffic:3,ota_total:227,ota:91.63,otd_driver:9,otd_early:475,otd_emp:4,otd_traffic:0,otd_total:488,otd:97.34,escort_trips:244,security:116,ratio:2.1,sedan_hc:1496,sedan_trips:538,ev_hc:141,ev_trips:47,muv_hc:480,muv_trips:109,tt_hc:247,tt_trips:30,sedan_occ:2.8,muv_occ:4.4,tt_occ:8.23},
+  {date:'22-Feb',dateObj:new Date(2026,1,22),month:'feb',ota_driver:0,ota_early:178,ota_emp:0,ota_traffic:1,ota_total:179,ota:99.44,otd_driver:2,otd_early:237,otd_emp:0,otd_traffic:0,otd_total:239,otd:99.16,escort_trips:128,security:87,ratio:1.47,sedan_hc:796,sedan_trips:344,ev_hc:55,ev_trips:24,muv_hc:179,muv_trips:57,tt_hc:14,tt_trips:2,sedan_occ:2.31,muv_occ:3.14,tt_occ:7.0},
+  {date:'23-Feb',dateObj:new Date(2026,1,23),month:'feb',ota_driver:13,ota_early:460,ota_emp:5,ota_traffic:6,ota_total:484,ota:95.04,otd_driver:1,otd_early:339,otd_emp:0,otd_traffic:0,otd_total:340,otd:99.71,escort_trips:186,security:96,ratio:1.94,sedan_hc:1617,sedan_trips:574,ev_hc:200,ev_trips:64,muv_hc:572,muv_trips:132,tt_hc:544,tt_trips:62,sedan_occ:2.85,muv_occ:4.33,tt_occ:8.77},
+  {date:'24-Feb',dateObj:new Date(2026,1,24),month:'feb',ota_driver:17,ota_early:460,ota_emp:2,ota_traffic:3,ota_total:482,ota:95.44,otd_driver:6,otd_early:597,otd_emp:0,otd_traffic:0,otd_total:603,otd:99.0,escort_trips:300,security:124,ratio:2.42,sedan_hc:2193,sedan_trips:735,ev_hc:288,ev_trips:87,muv_hc:770,muv_trips:175,tt_hc:805,tt_trips:94,sedan_occ:3.02,muv_occ:4.4,tt_occ:8.56},
+  {date:'25-Feb',dateObj:new Date(2026,1,25),month:'feb',ota_driver:20,ota_early:455,ota_emp:4,ota_traffic:7,ota_total:486,ota:93.62,otd_driver:11,otd_early:597,otd_emp:2,otd_traffic:0,otd_total:610,otd:97.87,escort_trips:310,security:122,ratio:2.54,sedan_hc:2156,sedan_trips:734,ev_hc:271,ev_trips:88,muv_hc:837,muv_trips:187,tt_hc:779,tt_trips:93,sedan_occ:2.95,muv_occ:4.48,tt_occ:8.38},
+  {date:'26-Feb',dateObj:new Date(2026,1,26),month:'feb',ota_driver:11,ota_early:449,ota_emp:5,ota_traffic:7,ota_total:472,ota:95.13,otd_driver:7,otd_early:601,otd_emp:2,otd_traffic:0,otd_total:610,otd:98.52,escort_trips:320,security:128,ratio:2.5,sedan_hc:2107,sedan_trips:722,ev_hc:255,ev_trips:83,muv_hc:798,muv_trips:191,tt_hc:746,tt_trips:93,sedan_occ:2.93,muv_occ:4.18,tt_occ:8.02},
+  {date:'27-Feb',dateObj:new Date(2026,1,27),month:'feb',ota_driver:2,ota_early:439,ota_emp:3,ota_traffic:5,ota_total:449,ota:97.77,otd_driver:6,otd_early:596,otd_emp:0,otd_traffic:0,otd_total:602,otd:99.0,escort_trips:325,security:124,ratio:2.62,sedan_hc:2037,sedan_trips:708,ev_hc:250,ev_trips:81,muv_hc:772,muv_trips:178,tt_hc:725,tt_trips:90,sedan_occ:2.9,muv_occ:4.34,tt_occ:8.06},
+  {date:'28-Feb',dateObj:new Date(2026,1,28),month:'feb',ota_driver:6,ota_early:247,ota_emp:0,ota_traffic:2,ota_total:255,ota:96.86,otd_driver:10,otd_early:482,otd_emp:2,otd_traffic:0,otd_total:494,otd:97.57,escort_trips:257,security:121,ratio:2.12,sedan_hc:1431,sedan_trips:547,ev_hc:150,ev_trips:50,muv_hc:538,muv_trips:131,tt_hc:234,tt_trips:30,sedan_occ:2.65,muv_occ:4.11,tt_occ:7.8},
+  {date:'1-Mar',dateObj:new Date(2026,2,1),month:'mar',ota_driver:3,ota_early:178,ota_emp:0,ota_traffic:1,ota_total:182,ota:97.8,otd_driver:3,otd_early:232,otd_emp:0,otd_traffic:0,otd_total:235,otd:98.72,escort_trips:134,security:90,ratio:1.49,sedan_hc:764,sedan_trips:310,ev_hc:124,ev_trips:49,muv_hc:223,muv_trips:66,tt_hc:31,tt_trips:4,sedan_occ:2.47,muv_occ:3.38,tt_occ:7.75},
+  {date:'2-Mar',dateObj:new Date(2026,2,2),month:'mar',ota_driver:8,ota_early:466,ota_emp:2,ota_traffic:0,ota_total:476,ota:97.9,otd_driver:7,otd_early:316,otd_emp:0,otd_traffic:0,otd_total:323,otd:97.83,escort_trips:175,security:92,ratio:1.9,sedan_hc:1543,sedan_trips:544,ev_hc:252,ev_trips:79,muv_hc:518,muv_trips:127,tt_hc:555,tt_trips:61,sedan_occ:2.88,muv_occ:4.08,tt_occ:9.1},
+  {date:'3-Mar',dateObj:new Date(2026,2,3),month:'mar',ota_driver:5,ota_early:469,ota_emp:0,ota_traffic:2,ota_total:476,ota:98.53,otd_driver:8,otd_early:591,otd_emp:1,otd_traffic:0,otd_total:600,otd:98.5,escort_trips:292,security:124,ratio:2.35,sedan_hc:2208,sedan_trips:730,ev_hc:295,ev_trips:90,muv_hc:758,muv_trips:177,tt_hc:789,tt_trips:92,sedan_occ:3.05,muv_occ:4.28,tt_occ:8.58},
+  {date:'4-Mar',dateObj:new Date(2026,2,4),month:'mar',ota_driver:7,ota_early:468,ota_emp:1,ota_traffic:4,ota_total:480,ota:97.5,otd_driver:12,otd_early:579,otd_emp:1,otd_traffic:0,otd_total:592,otd:97.8,escort_trips:288,security:122,ratio:2.36,sedan_hc:2153,sedan_trips:746,ev_hc:313,ev_trips:96,muv_hc:674,muv_trips:148,tt_hc:741,tt_trips:89,sedan_occ:2.93,muv_occ:4.55,tt_occ:8.33},
+  {date:'5-Mar',dateObj:new Date(2026,2,5),month:'mar',ota_driver:13,ota_early:456,ota_emp:8,ota_traffic:2,ota_total:479,ota:95.2,otd_driver:17,otd_early:551,otd_emp:2,otd_traffic:0,otd_total:570,otd:96.67,escort_trips:295,security:128,ratio:2.3,sedan_hc:2179,sedan_trips:733,ev_hc:257,ev_trips:83,muv_hc:649,muv_trips:151,tt_hc:720,tt_trips:86,sedan_occ:2.99,muv_occ:4.3,tt_occ:8.37},
+  {date:'6-Mar',dateObj:new Date(2026,2,6),month:'mar',ota_driver:5,ota_early:442,ota_emp:2,ota_traffic:1,ota_total:450,ota:98.22,otd_driver:6,otd_early:508,otd_emp:1,otd_traffic:0,otd_total:515,otd:98.64,escort_trips:272,security:122,ratio:2.23,sedan_hc:1936,sedan_trips:663,ev_hc:271,ev_trips:83,muv_hc:568,muv_trips:133,tt_hc:766,tt_trips:91,sedan_occ:2.96,muv_occ:4.27,tt_occ:8.42},
+  {date:'7-Mar',dateObj:new Date(2026,2,7),month:'mar',ota_driver:9,ota_early:198,ota_emp:3,ota_traffic:3,ota_total:213,ota:92.96,otd_driver:7,otd_early:419,otd_emp:0,otd_traffic:0,otd_total:426,otd:98.36,escort_trips:217,security:117,ratio:1.85,sedan_hc:1409,sedan_trips:487,ev_hc:157,ev_trips:52,muv_hc:338,muv_trips:81,tt_hc:233,tt_trips:27,sedan_occ:2.91,muv_occ:4.17,tt_occ:8.63},
+  {date:'8-Mar',dateObj:new Date(2026,2,8),month:'mar',ota_driver:1,ota_early:148,ota_emp:1,ota_traffic:2,ota_total:152,ota:97.37,otd_driver:4,otd_early:205,otd_emp:0,otd_traffic:0,otd_total:209,otd:98.09,escort_trips:113,security:89,ratio:1.27,sedan_hc:773,sedan_trips:316,ev_hc:58,ev_trips:23,muv_hc:132,muv_trips:35,tt_hc:14,tt_trips:2,sedan_occ:2.45,muv_occ:3.77,tt_occ:7.0},
+  {date:'9-Mar',dateObj:new Date(2026,2,9),month:'mar',ota_driver:33,ota_early:368,ota_emp:1,ota_traffic:3,ota_total:405,ota:90.86,otd_driver:0,otd_early:290,otd_emp:0,otd_traffic:0,otd_total:290,otd:100.0,escort_trips:167,security:98,ratio:1.7,sedan_hc:1571,sedan_trips:510,ev_hc:161,ev_trips:45,muv_hc:408,muv_trips:92,tt_hc:575,tt_trips:64,sedan_occ:3.12,muv_occ:4.43,tt_occ:8.98},
+];
+
+// ════════════════════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════════════════════
+window.addEventListener('load', async () => {
+  // Short delay then try live
+  setTimeout(async () => {
+    await tryLiveFetch();
+    $('loading-overlay').style.display = 'none';
+  }, 400);
+});
+</script>
+</body>
+</html>
